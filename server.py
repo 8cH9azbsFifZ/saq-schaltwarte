@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Kleiner Anzeigeserver für die SAQ-Schaltwarte. Nur Python-Standardbibliothek.
 
 Start:            python3 server.py            (http://localhost:8017)

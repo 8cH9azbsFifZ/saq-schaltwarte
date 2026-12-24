@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # gemeinsame Beschreibung aller Instrumente: Skalen fuer Zifferblatt-Textur UND Browser
 import math
 A=50 # halber Ausschlag in Grad

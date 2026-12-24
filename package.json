@@ -1,6 +1,14 @@
 {
   "name": "saq-schaltwarte",
   "private": true,
-  "scripts": { "test": "node tests/sim.test.js && python3 tests/test_server.py" },
-  "devDependencies": { "@fontsource/sofia-sans-condensed": "5.3.1" }
+  "version": "1.0.0",
+  "description": "Inoffizielle Simulation der Schaltwarte des Längstwellensenders SAQ Grimeton",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "test": "node tests/sim.test.js && python3 tests/test_server.py"
+  },
+  "devDependencies": {
+    "@fontsource/sofia-sans": "5.3.1",
+    "@fontsource/sofia-sans-condensed": "5.3.1"
+  }
 }

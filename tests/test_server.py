@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Startet den Server und prüft Lesen, Schreiben, Ablehnung, Token und Live-Strom."""
 import json, os, subprocess, sys, time, urllib.error, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

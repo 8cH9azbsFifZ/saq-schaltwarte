@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Vereinfachtes Modell der Station. Liest S (Schalter, Handräder, Taste) und schreibt V (alle Messwerte).
 const START={sw_oil:0,sw_wat:0,sw_air:0,sw_a:0,sw_b:0,sw_500:0,sw_reg:0,sw_motor:0,sw_field:0,sw_send:0,sw_ant:0,sw_line:0,wexc:.3,w1:.15,w2:.2,wvar:.2};
 const LAUF={sw_oil:1,sw_wat:1,sw_air:1,sw_a:1,sw_b:0,sw_500:1,sw_reg:1,sw_motor:1,sw_field:1,sw_send:1,sw_ant:1,sw_line:0,wexc:.8,w1:.6,w2:.6,wvar:.5};

@@ -1,8 +1,11 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAQ Grimeton Schaltwarte</title>
-<meta name="claude:search" content="Interaktive, fotorealistisch gerenderte Schaltwarte des Längstwellensenders SAQ Grimeton mit fünf Blättern: Kontrolltafel, Umformer, Relaisgang, HF-Gang und Maschinenhalle. Zeigerinstrumente laufen in einer Simulation oder werden per API ferngesteuert. Ein Klick auf jedes Element erklärt Bedeutung, Wirkung und Funktion. Auch: Alexanderson-Alternator Simulator, Control Panel, Dashboard.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700&family=Sofia+Sans:wght@400;600;700&display=swap">
+<meta name="description" content="Inoffizielle Simulation der Schaltwarte des Längstwellensenders SAQ Grimeton (17,2 kHz): Kontrolltafel, Umformer, Relaisgang, HF-Gang und Maschinenhalle zum Anklicken, mit Erklärung zu jedem Element.">
+<meta property="og:title" content="SAQ Grimeton Schaltwarte"><meta property="og:type" content="website">
+<meta property="og:description" content="Inoffizielle Simulation des Alexanderson-Senders von 1924 zum Anfahren, Tasten und Verstehen."><meta property="og:url" content="https://8ch9azbsfifz.github.io/saq-schaltwarte/"><meta property="og:image" content="https://8ch9azbsfifz.github.io/saq-schaltwarte/img/tafel.webp">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light;--putz:#c9cdc3;--hell:#efe9d8;--ink:#17201d;--gruen:#17332e;--gruen2:#21453e;--rot:#b3201a;--msg:#d9b566;--h:"Sofia Sans Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
@@ -37,7 +40,7 @@ nav button{flex:none;min-height:46px;padding:0 16px;border:0;background:#b2b8ac;
 @media(max-width:1000px){.sheet{--w:150vw}}@media(max-width:640px){.sheet{--w:285vw}.snap{scroll-snap-align:center}}
 </style>
 <section class="top">
-<header><h1>SAQ Grimeton</h1><p><span id="hz">17 200 Hz</span></p>
+<header><h1>SAQ Grimeton</h1><p><span id="hz">17 200 Hz</span></p><p>Inoffizielle Simulation</p>
 <div class="seg" role="group" aria-label="Datenquelle"><button class="b" id="mSim" aria-pressed="true">Simulation</button><button class="b" id="mLive" aria-pressed="false">Fernanzeige</button></div></header>
 <nav role="tablist" aria-label="Blätter" id="tabs"></nav>
 <div class="stage" id="stage"></div>
@@ -77,12 +80,17 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <div class="row" style="gap:24px"><button id="taste">Taste</button><button class="b" id="ton" aria-pressed="false">Ton einschalten</button></div>
 <div class="row"><input type="text" id="msg" maxlength="120" aria-label="Text zum Morsen" value="CQ CQ CQ DE SAQ SAQ SAQ ="><button class="b p" id="send">Morsen</button><button class="b" id="stopp">Stopp</button></div>
 <p style="margin-top:12px;font:700 24px var(--h);min-height:1.4em" id="lauf"></p></section>
-<section><h2>Was belegt ist und was nicht</h2><p style="max-width:75ch">Funktionen und Kennwerte stammen aus Veröffentlichungen des Vereins Alexander. Anordnung und Aussehen der Tafeln, einige Skalen und die schwedischen Schilder sind nachempfunden. Bei jedem Element steht, wozu es gehört. Die Bilder sind gerendert, keine Fotos.</p>
-<p style="margin-top:10px">Quellen: <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/the-alexanderson-transmitter/">Der Sender</a>, <a href="https://alexander.n.se/SAQ-Forum/users/alexander/replies/?lang=en">Technikantworten im SAQ-Forum</a>, <a href="https://earlyradiohistory.us/1920alt.htm">Beschreibung der 200-kW-Maschine von 1920</a></p></section>
+<section><h2>Was belegt ist und was nicht</h2><p style="max-width:75ch">Funktionen und viele Kennwerte stammen aus Veröffentlichungen des Vereins Alexander, einige Generatordaten aus einem Aufsatz von 1920 über eine Maschine gleicher Bauart in New Brunswick (USA). Anordnung und Aussehen der Tafeln, einige Skalen und die schwedischen Schilder sind nachempfunden. Bei jedem Element steht, wozu es gehört. Die Bilder sind gerendert, keine Fotos.</p>
+<p style="margin-top:10px">Quellen: <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/the-alexanderson-transmitter/">Der Sender</a>, <a href="https://alexander.n.se/SAQ-Forum/users/alexander/replies/?lang=en">Technikantworten im SAQ-Forum</a>, <a href="https://earlyradiohistory.us/1920alt.htm">Alexanderson, Transoceanic Radio Communication, 1920</a></p></section>
+<section class="voll"><h2>Das Original erleben</h2><p style="max-width:75ch">SAQ ist echt und sendet noch. Der Verein Alexander hält den Sender betriebsfähig und geht normalerweise zweimal im Jahr auf 17,2 kHz auf Sendung: am Alexandersontag um die Wende Juni/Juli und am Morgen des 24. Dezember. Diese Seite zeigt keine Werte aus der Station.</p>
+<p style="margin-top:10px"><a href="https://alexander.n.se/en/">Verein Alexander (SAQ)</a> · <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/saq-transmissions/">Sendungen</a> · <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/lyssna-pa-saq/">SAQ empfangen</a> · <a href="https://alexander.n.se/en/member/">Mitglied werden</a> · <a href="https://grimeton.org/">Welterbe Grimeton besuchen</a> · <a href="https://whc.unesco.org/en/list/1134">UNESCO-Eintrag</a></p></section>
 <section class="voll"><h2>Fernsteuerung per API</h2><p style="max-width:70ch">In der Fernanzeige folgen Zeiger, Lampen und Relais nur noch den Werten, die von außen kommen. Die Anzeige schaltet nichts in der Station. Probiere es hier aus:</p>
 <div class="row"><select id="aTag" aria-label="Messwert"></select><input type="range" id="aVal" aria-label="Wert" min="0" max="200" value="60"><strong id="aOut" style="min-width:7em"></strong><button class="b p" id="aSend">Wert senden</button></div>
 <pre><code id="curl"></code></pre><p style="max-width:70ch">Dieser Aufruf gilt für den kleinen Server, der zum Paket gehört. „Wert senden“ funktioniert auch ohne ihn.</p><p id="aInfo" role="status" style="font-weight:700;margin-top:6px"></p>
 <details><summary>Alle Messwerte und ihre Namen</summary><div class="scroll"><table><thead><tr><th>Name</th><th>Bedeutung</th><th>Bereich</th><th>Jetzt</th></tr></thead><tbody id="tags"></tbody></table></div></details></section>
+<section class="voll" style="font-size:15px"><h2 style="font-size:24px">Über diese Seite</h2><p style="max-width:85ch">Privates, nichtkommerzielles Projekt. Es steht in keiner Verbindung zum Verein Alexander, zur Stiftung Världsarvet Grimeton oder zur UNESCO. „SAQ“ und „Grimeton“ benennen nur den nachgebildeten Sender.</p>
+<p style="max-width:85ch;margin-top:8px">Code: GPL-3.0-or-later. Bilder und Texte: CC BY-SA 4.0. Schrift: Sofia Sans, SIL OFL 1.1. <a href="https://github.com/8cH9azbsFifZ/saq-schaltwarte">Quellcode und Dokumentation</a></p>
+<p style="max-width:85ch;margin-top:8px">Die Seite setzt keine Cookies und lädt nichts von fremden Servern. Die Demo liegt bei GitHub Pages; GitHub verarbeitet dabei technisch bedingt die IP-Adresse (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>).</p></section>
 </div>
 <script src="texte.js"></script><script src="sim.js"></script><script src="geo.js"></script>
 <script>

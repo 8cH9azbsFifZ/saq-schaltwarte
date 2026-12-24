@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import os,sys,math,glob,json,base64
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));sys.path.insert(0,'build');os.makedirs('tex',exist_ok=True)
 from spec import *

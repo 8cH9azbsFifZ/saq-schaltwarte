@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Prüft das Stationsmodell: Verriegelung, Hochlauf, Frequenz und Kompensation.
 const a=require('assert'),{S,V,START,step,motorSperre}=require('../docs/sim.js');
 const lauf=(t,k)=>{for(let i=0;i<t*50;i++)step(.02,typeof k==='function'?k(i):k)};

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Alle Bilder neu rendern. Dauert auf 2 CPU-Kernen rund 40 Minuten.
 set -e
 cd "$(dirname "$0")/.."

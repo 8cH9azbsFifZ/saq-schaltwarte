@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 samp=int(sys.argv[1]);pct=int(sys.argv[2])
 import json as J
