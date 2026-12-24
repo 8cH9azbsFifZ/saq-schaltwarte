@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAQ Grimeton Schaltwarte</title>
+<meta name="claude:search" content="Interaktive, fotorealistisch gerenderte Schaltwarte des Längstwellensenders SAQ Grimeton mit fünf Blättern: Kontrolltafel, Umformer, Relaisgang, HF-Gang und Maschinenhalle. Zeigerinstrumente laufen in einer Simulation oder werden per API ferngesteuert. Ein Klick auf jedes Element erklärt Bedeutung, Wirkung und Funktion. Auch: Alexanderson-Alternator Simulator, Control Panel, Dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;700&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--putz:#c9cdc3;--hell:#efe9d8;--ink:#17201d;--gruen:#17332e;--gruen2:#21453e;--rot:#b3201a;--msg:#d9b566;--h:"Sofia Sans Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--gruen);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--h);font-weight:700;line-height:1.05;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--rot)}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:var(--hell);font-weight:600;box-shadow:0 1px 0 #0006}.b:hover{background:#fff}.b.p{background:var(--rot);color:#fff}.b.p:hover{background:#8f1612}
+.b[aria-pressed=true]{background:var(--gruen);color:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--putz)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px max(16px,2.5vw) 8px;max-width:1500px;margin:auto}
+header h1{font-size:clamp(28px,3.4vw,38px)}header p{font-size:16px}#hz{font:700 22px var(--h);font-variant-numeric:tabular-nums}
+.seg{display:flex;margin-left:auto;border-radius:4px;overflow:hidden;background:var(--hell)}.seg .b{border-radius:0;box-shadow:none}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(16px,2.5vw);max-width:1500px;margin:auto;scrollbar-width:none}
+nav button{flex:none;min-height:46px;padding:0 16px;border:0;background:#b2b8ac;border-radius:6px 6px 0 0;font:700 19px var(--h)}nav button[aria-selected=true]{background:#0b0d0e;color:#fff}
+.stage{background:#0b0d0e;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;overscroll-behavior-x:contain}
+.sheet{--w:max(960px,min(100vw,calc((100vh - 400px)*1.7778)));position:relative;width:var(--w);aspect-ratio:16/9;margin:auto;overflow:hidden;user-select:none;-webkit-user-select:none}
+.sheet[hidden]{display:none}.sheet>img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.sheet>img.s{opacity:0}.sheet>img.on{opacity:1}
+.sheet>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.snap{position:absolute;top:0;width:33.333%;height:1px;scroll-snap-align:center}
+.hit{position:absolute;padding:0;border:0;background:none;border-radius:10px;-webkit-tap-highlight-color:transparent}.hit.r{border-radius:50%}.hit.w{touch-action:none;cursor:grab}
+.hit:hover{box-shadow:0 0 0 2px #fff8}.hit.sel{box-shadow:0 0 0 3px #fff}
+.hit.ziel{box-shadow:0 0 0 4px var(--rot),0 0 0 8px #fff;animation:z 1s infinite alternate}@keyframes z{to{box-shadow:0 0 0 7px var(--rot),0 0 0 13px #fff}}
+.hit span{display:none;position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:#fff;color:var(--ink);font:600 14px/1.15 var(--h);padding:4px 7px;border-radius:3px;width:max-content;max-width:125%;text-align:center}
+.namen .hit span{display:block}
+.lv{position:absolute;background:linear-gradient(90deg,#4d8c93dd,#a9dfe0ee 35%,#5fa0a6dd);border-top:2px solid #e9ffff;bottom:0}.gl{position:absolute;overflow:hidden;pointer-events:none}
+.ro{position:absolute;transform:translateX(-50%);background:#fffc;padding:3px 10px;border-radius:3px;font:700 18px var(--h);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+@media(max-width:1000px){.sheet{--w:150vw}}@media(max-width:640px){.sheet{--w:285vw}.snap{scroll-snap-align:center}}
+</style>
+<section class="top">
+<header><h1>SAQ Grimeton</h1><p><span id="hz">17 200 Hz</span></p>
+<div class="seg" role="group" aria-label="Datenquelle"><button class="b" id="mSim" aria-pressed="true">Simulation</button><button class="b" id="mLive" aria-pressed="false">Fernanzeige</button></div></header>
+<nav role="tablist" aria-label="Blätter" id="tabs"></nav>
+<div class="stage" id="stage"></div>
+<style>
+.dock{position:sticky;bottom:0;z-index:5;background:var(--hell);box-shadow:0 -6px 18px #0004;padding:12px max(16px,2.5vw)}
+.dock>div{max-width:1440px;margin:auto}
+.kopf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.kopf h2{font-size:26px}.kopf output{font:700 30px/1 var(--h);font-variant-numeric:tabular-nums;color:var(--rot);min-width:4.6em}
+#ctl{display:flex;align-items:center;gap:10px}#ctl input{width:min(280px,46vw);height:44px;accent-color:var(--rot)}
+.dock .b:not(.p){background:#fff}#mehr{display:none;margin-left:auto}
+.txt{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px 32px;margin-top:8px}.txt h3{font-size:18px;margin-bottom:2px}.txt p{line-height:1.4}
+.fuss{margin-top:6px;font-size:14px}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(16px,2.5vw);max-width:1500px;margin:auto}#info{flex:1 1 260px;font-weight:600}
+@media(max-width:1000px){#mehr{display:block}.dock:not(.auf) .lang{display:none}.dock.auf{max-height:72vh;overflow:auto}.txt{grid-template-columns:1fr}.kopf{display:grid;grid-template-columns:minmax(0,1fr) auto}.kopf h2{font-size:22px}.kopf output{font-size:24px;text-align:right}#ctl:empty{display:none}#ctl{grid-column:1/-1}#ctl .b{width:100%}#ctl input{width:100%}#kurz{font-size:15px;line-height:1.35;grid-area:3/1}#mehr{grid-area:3/2}.auf #kurz{visibility:hidden}}
+@media(min-width:1001px){#kurz{display:none}}
+</style>
+<div class="leiste"><button class="b" id="kalt">Kalt starten</button><button class="b p" id="auto">Automatisch anfahren</button><button class="b" id="namen" aria-pressed="false">Deutsche Namen</button><p id="info" role="status">Der Sender läuft und tastet. Tippe auf ein Instrument oder einen Schalter.</p></div>
+<div class="dock" id="dock"><div>
+<div class="kopf"><h2 id="dT"></h2><output id="dV"></output><div id="ctl"></div><button class="b" id="mehr" aria-expanded="false">Erklärung</button><p id="kurz"></p></div>
+<div class="lang"><div class="txt"><div><h3 id="hZ">Was es zeigt</h3><p id="dZ"></p></div><div><h3>Was es bewirkt</h3><p id="dM"></p></div><div><h3>Wie es funktioniert</h3><p id="dF"></p></div></div><p class="fuss" id="dQ"></p></div>
+</div></div>
+</section>
+<style>
+.u{color:var(--hell);padding:clamp(32px,5vw,64px) max(16px,2.5vw);max-width:1440px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(28px,5vw,80px)}
+.u h2{font-size:clamp(28px,3vw,38px);margin-bottom:10px}.u .b{color:var(--ink)}.u .b.p{color:#fff}
+ol{list-style:none;margin:14px 0 0;padding:0}ol button{display:flex;gap:12px;align-items:center;width:100%;min-height:44px;padding:6px 10px;border:0;border-bottom:1px solid #ffffff2b;background:none;color:inherit;text-align:left}ol button:hover{background:var(--gruen2)}
+ol i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--hell)}ol .ok i{background:var(--hell)}ol .jetzt{background:var(--gruen2)}ol .jetzt i{border-color:#ff7a6e;background:#ff7a6e}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.u input[type=text],.u select{min-height:44px;border:0;border-radius:4px;background:var(--hell);color:var(--ink);padding:0 12px;flex:1 1 200px}.u input[type=range]{flex:1 1 200px;height:44px;accent-color:#ff7a6e}
+#taste{width:120px;height:120px;border-radius:50%;border:0;background:radial-gradient(circle at 38% 30%,#5b5b5b,#111 58%);color:#fff;font:700 20px var(--h);box-shadow:0 8px 0 #050505,0 14px 22px #0007;touch-action:none;user-select:none;-webkit-user-select:none}#taste.an{transform:translateY(6px);box-shadow:0 2px 0 #050505}
+pre{overflow-x:auto;background:#0b1a17;padding:14px;border-radius:4px;font-size:14px;margin:12px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}td,th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #ffffff22;vertical-align:top}td:nth-child(1){font-family:ui-monospace,monospace;font-size:14px}td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}.voll{grid-column:1/-1}.u a{color:#fff}
+@media(max-width:820px){.u{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="u">
+<section style="grid-row:span 2"><h2>In 13 Schritten auf Sendung</h2><p>„Kalt starten“ stellt alles auf Null. Ein Tipp auf einen Schritt führt dich zum richtigen Bedienelement.</p><ol id="steps"></ol></section>
+<section><h2>Selbst senden</h2><p>Halte die Taste gedrückt oder lass einen Text morsen. Achte dabei auf Antennenstrom und Relaisgang.</p>
+<div class="row" style="gap:24px"><button id="taste">Taste</button><button class="b" id="ton" aria-pressed="false">Ton einschalten</button></div>
+<div class="row"><input type="text" id="msg" maxlength="120" aria-label="Text zum Morsen" value="CQ CQ CQ DE SAQ SAQ SAQ ="><button class="b p" id="send">Morsen</button><button class="b" id="stopp">Stopp</button></div>
+<p style="margin-top:12px;font:700 24px var(--h);min-height:1.4em" id="lauf"></p></section>
+<section><h2>Was belegt ist und was nicht</h2><p style="max-width:75ch">Funktionen und Kennwerte stammen aus Veröffentlichungen des Vereins Alexander. Anordnung und Aussehen der Tafeln, einige Skalen und die schwedischen Schilder sind nachempfunden. Bei jedem Element steht, wozu es gehört. Die Bilder sind gerendert, keine Fotos.</p>
+<p style="margin-top:10px">Quellen: <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/the-alexanderson-transmitter/">Der Sender</a>, <a href="https://alexander.n.se/SAQ-Forum/users/alexander/replies/?lang=en">Technikantworten im SAQ-Forum</a>, <a href="https://earlyradiohistory.us/1920alt.htm">Beschreibung der 200-kW-Maschine von 1920</a></p></section>
+<section class="voll"><h2>Fernsteuerung per API</h2><p style="max-width:70ch">In der Fernanzeige folgen Zeiger, Lampen und Relais nur noch den Werten, die von außen kommen. Die Anzeige schaltet nichts in der Station. Probiere es hier aus:</p>
+<div class="row"><select id="aTag" aria-label="Messwert"></select><input type="range" id="aVal" aria-label="Wert" min="0" max="200" value="60"><strong id="aOut" style="min-width:7em"></strong><button class="b p" id="aSend">Wert senden</button></div>
+<pre><code id="curl"></code></pre><p style="max-width:70ch">Dieser Aufruf gilt für den kleinen Server, der zum Paket gehört. „Wert senden“ funktioniert auch ohne ihn.</p><p id="aInfo" role="status" style="font-weight:700;margin-top:6px"></p>
+<details><summary>Alle Messwerte und ihre Namen</summary><div class="scroll"><table><thead><tr><th>Name</th><th>Bedeutung</th><th>Bereich</th><th>Jetzt</th></tr></thead><tbody id="tags"></tbody></table></div></details></section>
+</div>
+<script src="texte.js"></script><script src="sim.js"></script><script src="geo.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),E=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;p&&p.append(e);return e};
+const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const BL=[['tafel','Kontrolltafel'],['omf','Umformer'],['rel','Relaisgang'],['hf','HF-Gang'],['hall','Maschinenhalle']];
+const MET=Object.fromEntries(GEO.meters.map(m=>[m.id,m])),IT={},EH={um:'V',pm:'kW',im1:'A',im2:'A',n:'U/min',df:'Hz',ist:'A',uhf:'V',ia:'A',ife:'A',ic:'A',u125a:'V',u125b:'V',u250:'V',i250:'A',u500:'V',i500:'A',poil:'kg/cm²',pwat:'kg/cm²',toil:'°C',twat:'°C',iline:'mA',u125k:'V',ihf:'A'};
+const frac=(m,v)=>m.log?Math.log(1+Math.max(0,v)/m.log)/Math.log(1+m.max/m.log):(v-m.min)/(m.max-m.min);
+const nf=new Intl.NumberFormat('de-DE',{maximumFractionDigits:0}),n1=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+const wert=(id,v)=>(['poil','pwat','ist','i500'].includes(id)?n1:nf).format(Math.abs(v)<.05?0:v).replace('-','−')+' '+EH[id];
+let blatt='tafel',sel='ia',modus='sim',taste=0,auto=null,ziel=null;
+const R={},needles={},sprites={},rots=[],levels=[],ros=[];
+
+/* Blätter aufbauen */
+const NS='http://www.w3.org/2000/svg',sheets={};
+function bau(b){
+  if(sheets[b])return sheets[b];
+  const d=E('div','sheet',$('stage'));sheets[b]=d;const pc=(x,W)=>x/W*100+'%';
+  const im=E('img','',d);im.src=`img/${b}.webp`;im.alt='';
+  for(let i=0;i<3;i++)E('i','snap',d).style.left=i*33.333+'%';
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 2400 1350');let h='';
+  for(const[id,g]of Object.entries(GEO.geo[b])){
+    if(g.n)for(let k=1;k<g.n;k++){const s=E('img','s',d);s.src=`img/${b}_${id}_${k}.webp`;s.alt='';Object.assign(s.style,{left:pc(g.x,2400),top:pc(g.y,1350),width:pc(g.w,2400),height:pc(g.h,1350)});(sprites[id]??=[])[k]=s}
+    if(/^r\d$/.test(id)){rots.push(id);continue}
+    if(/^g\d$/.test(id)){const c=E('div','gl',d);Object.assign(c.style,{left:pc(g.x,2400),top:pc(g.y,1350),width:pc(g.w,2400),height:pc(g.h,1350)});const l=E('div','lv',c);l.style.width='100%';levels.push([+id[1],l]);continue}
+    const t=E('button','hit'+(g.r?' r':'')+(GEO.wheels.includes(id)?' w':''),d),q=g.r?{x:g.x-g.r*1.12,y:g.y-g.r*1.12,w:g.r*2.24,h:g.r*2.24}:g;
+    Object.assign(t.style,{left:pc(q.x,2400),top:pc(q.y,1350),width:pc(q.w,2400),height:pc(q.h,1350)});t.setAttribute('aria-label',TEXT[id].t);t.title=TEXT[id].t;E('span','',t).textContent=TEXT[id].t;IT[id]=t;IT[id].b=b;
+    if(GEO.wheels.includes(id))drehen(t,id);else t.onclick=()=>klick(id);
+    if(g.r)h+=`<g transform="translate(${g.x} ${g.y}) scale(${g.r/500})"><g transform="translate(14 22)" opacity=".28"><path id="s_${id}" d="M-5 230L-3-245L3-245L5 230L16 335L-16 335Z"/></g><g id="n_${id}"><path d="M-8 230L-3.5-250L0-262L3.5-250L8 230Z" fill="#15120e"/><path d="M-9 230L-20 330A24 24 0 0 0 20 330L9 230Z" fill="#15120e"/></g><circle cy="236" cx="4" r="42" opacity=".3"/><circle cy="230" r="38" fill="#1b1a19"/><circle cy="230" r="23" fill="#b48a3f"/><path d="M-15 218L15 242" stroke="#3b2a0c" stroke-width="6"/></g>`;
+  }
+  svg.innerHTML=h;d.insertBefore(svg,d.querySelector('.hit'));
+  for(const id in MET){const a=svg.querySelector('#n_'+id);if(a)needles[id]={a,s:svg.querySelector('#s_'+id),p:frac(MET[id],V[id]??0),v:0}}
+  if(b==='hall')for(const[p,y,f]of[['motor',1150,()=>nf.format(V.n/2.973)+' U/min'],['gear',1150,()=>'1 : 2,97'],['gen',1150,()=>nf.format(V.n)+' U/min, '+nf.format(V.n*488/60)+' Hz']]){const r=E('div','ro',d);const g=GEO.geo.hall[p];r.style.left=pc(g.x+g.w/2,2400);r.style.top=pc(y,1350);ros.push([r,f])}
+  return d}
+function zeig(b,mitte){
+  const neu=b!==blatt||!sheets[b];blatt=b;bau(b);for(const k in sheets)sheets[k].hidden=k!==b;
+  for(const t of $('tabs').children)t.setAttribute('aria-selected',t.dataset.b===b);
+  if(neu){$('stage').scrollLeft=0;const t=[...$('tabs').children].find(t=>t.dataset.b===b);$('tabs').scrollTo({left:t.offsetLeft-60,behavior:'smooth'})}
+  if(mitte&&IT[mitte]){const e=IT[mitte],s=$('stage');s.scrollTo({left:e.offsetLeft+e.offsetWidth/2-s.clientWidth/2,behavior:ruhig?'auto':'smooth'})}}
+const wo=id=>Object.keys(GEO.geo).find(b=>GEO.geo[b][id]);
+$('tabs').innerHTML=BL.map(([b,t])=>`<button role="tab" data-b="${b}">${t}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.dataset.b;if(b){zeig(b);wahl({tafel:'ia',omf:'u250',rel:'k2',hf:'td',hall:'gen'}[b]);try{history.replaceState(null,'','#'+b)}catch{}}};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(BL.some(b=>b[0]===h))zeig(h)});
+
+/* Auswahl und Erklärung */
+const SCH=new Set(GEO.switches),RAD=new Set(GEO.wheels);
+const an=(id)=>({sw_reg:['Hand','Automatik'],sw_line:['Lokal','Linie'],sw_ant:['Geerdet','Antenne'],k1:['Offen','Geschlossen'],k2:['Offen','Geschlossen'],c1:['Offen','Geschlossen'],c2:['Offen','Geschlossen'],c3:['Offen','Geschlossen'],c4:['Offen','Geschlossen'],rl:['Pause','Zeichen']}[id]||['Aus','Ein']);
+function anzeige(id){
+  if(MET[id])return wert(id,V[id]??0);if(RAD.has(id))return id==='wvar'?nf.format(((V[id]??0)-.5)*200).replace('-','−')+' %':nf.format((V[id]??0)*100)+' %';
+  if(id==='motor')return nf.format(V.n/2.973)+' U/min';if(id==='gen')return nf.format(V.n)+' U/min';if(id==='tank1')return nf.format(V.w1*100)+' %';if(id==='tank2')return nf.format(V.w2*100)+' %';
+  if(id in V)return an(id)[V[id]>.5?1:0];return''}
+function wahl(id){
+  IT[sel]?.classList.remove('sel');sel=id;IT[id]?.classList.add('sel');const t=TEXT[id];
+  $('dT').textContent=t.t;$('dZ').textContent=t.z;$('dM').textContent=t.m;$('dF').textContent=t.f;$('kurz').textContent=t.z;
+  $('hZ').textContent=MET[id]?'Was es zeigt':'Was es ist';
+  $('dQ').textContent=(t.soll?'Sollwert: '+t.soll+'. ':'')+(t.q?'Belegt durch Quellen.':'Angenommen: Wert, Einbauort oder Details sind nicht belegt.');
+  const c=$('ctl');c.textContent='';
+  if(modus==='sim'&&SCH.has(id)){const b=E('button','b p',c);b.id='dBtn';b.onclick=()=>schalt(id)}
+  if(modus==='sim'&&RAD.has(id)){const r=E('input','',c);r.type='range';r.id='dRad';r.min=0;r.max=1;r.step=.005;r.value=S[id];r.setAttribute('aria-label',t.t);r.oninput=()=>{stopAuto();S[id]=+r.value}}
+  dock()}
+function dock(){$('dV').textContent=anzeige(sel);const b=$('dBtn');if(b){const a=an(sel)[S[sel]?0:1],t=a==='Ein'||a==='Aus'?a+'schalten':'Auf '+a+' schalten';if(b.textContent!==t)b.textContent=t}const r=$('dRad');if(r&&document.activeElement!==r)r.value=S[sel]}
+const sag=(t)=>{$('info').textContent=t};
+function schalt(id,still){
+  if(!still)stopAuto();const zu=S[id]?0:1;
+  if(id==='sw_motor'&&zu){const g=motorSperre();if(g){sag('Motor startet nicht. '+g);return false}}
+  S[id]=zu;if(zu&&id==='sw_a'&&S.sw_b){S.sw_b=0;sag('Satz B wurde getrennt. Es speist immer nur ein Satz.')}else if(zu&&id==='sw_b'&&S.sw_a){S.sw_a=0;sag('Satz A wurde getrennt. Es speist immer nur ein Satz.')}
+  else sag(TEXT[id].t+': '+an(id)[zu]+'.');return true}
+function klick(id){wahl(id);if(modus==='sim'&&SCH.has(id))schalt(id);else if(modus==='live'&&SCH.has(id))sag('In der Fernanzeige lässt sich nichts schalten, nur ansehen.')}
+function drehen(t,id){let a=null;const w=e=>{const r=t.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
+  t.onpointerdown=e=>{wahl(id);if(modus!=='sim')return;stopAuto();a=w(e);try{t.setPointerCapture(e.pointerId)}catch{}};
+  t.onpointermove=e=>{if(a===null)return;const b=w(e);let d=b-a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;a=b;S[id]=clamp(S[id]+d/(4*Math.PI),0,1)};
+  t.onpointerup=t.onpointercancel=()=>{a=null};t.onclick=()=>wahl(id);
+  t.onkeydown=e=>{const d={ArrowRight:.02,ArrowUp:.02,ArrowLeft:-.02,ArrowDown:-.02}[e.key];if(d&&modus==='sim'){e.preventDefault();S[id]=clamp(S[id]+d,0,1)}}}
+$('mehr').onclick=()=>{const a=$('dock').classList.toggle('auf');$('mehr').setAttribute('aria-expanded',a);$('mehr').textContent=a?'Schließen':'Erklärung'};
+$('namen').onclick=e=>{const a=document.body.classList.toggle('namen');e.currentTarget.setAttribute('aria-pressed',a)};
+
+/* Anfahren */
+const SW=(id,t)=>({id,t,ok:()=>S[id]>.5,tu:()=>S[id]?0:schalt(id,1)}),RD=(id,t,z,ok)=>({id,t,ok,tu:dt=>{S[id]+=clamp(z-S[id],-dt*.16,dt*.16)}});
+const ST=[SW('sw_oil','Ölpumpe einschalten'),SW('sw_wat','Kühlwasserpumpe einschalten'),SW('sw_air','Lüfter einschalten'),
+ {...SW('sw_a','Umformersatz A starten, 250 V abwarten'),ok:()=>V.u250>230,tu:()=>{if(!S.sw_a&&!S.sw_b)schalt('sw_a',1)}},
+ SW('sw_500','500-V-Netz für den Regler einschalten'),RD('wexc','Feldregler auf 500 V drehen',.8,()=>Math.abs(V.u500-500)<25),
+ {id:'sw_motor',t:'Widerstand 1 unter 35 %, dann Motor ans Netz',ok:()=>S.sw_motor>0,tu:dt=>{if(S.w1>.3)S.w1-=dt*.2;else if(!motorSperre())schalt('sw_motor',1)}},
+ RD('w1','Widerstand 1 langsam auf etwa 60 % heben',.6,()=>S.sw_motor&&S.w1>.5&&S.w1<.75&&V.n>2040),
+ {...SW('sw_reg','Drehzahlregler auf Automatik'),ok:()=>S.sw_reg&&Math.abs(V.df)<60},SW('sw_field','Generatorfeld einschalten'),SW('sw_ant','Antenne verbinden'),
+ RD('w2','Widerstand 2 für die Kompensation auf 60 %',.6,()=>S.w2>.5&&S.w2<.72),
+ {id:'wvar',t:'Senden freigeben und mit dem Variometer auf Maximum stimmen',ok:()=>S.sw_send&&Math.abs(S.wvar-.5)<.05,tu:dt=>{if(!S.sw_send)schalt('sw_send',1);S.wvar+=clamp(.5-S.wvar,-dt*.08,dt*.08)}}];
+$('steps').innerHTML=ST.map((s,i)=>`<li><button data-i="${i}"><i></i>${s.t}</button></li>`).join('');
+const gehe=id=>{zeig(wo(id),id);wahl(id);if(ziel)IT[ziel]?.classList.remove('ziel');ziel=id;IT[id].classList.add('ziel')};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){stopAuto();gehe(ST[b.dataset.i].id);$('stage').scrollIntoView({block:'center',behavior:ruhig?'auto':'smooth'})}};
+const LI=[...$('steps').querySelectorAll('button')];
+function schritte(){const j=ST.findIndex(s=>!s.ok());LI.forEach((b,i)=>{b.classList.toggle('ok',!!ST[i].ok());b.classList.toggle('jetzt',i===j)});return j}
+function stopAuto(){if(auto){auto=null;$('auto').textContent='Automatisch anfahren'}if(ziel){IT[ziel]?.classList.remove('ziel');ziel=null}}
+$('kalt').onclick=()=>{simAn();stopAuto();morseAus();Object.assign(S,START);Object.assign(M,{n:0,a:0,b:0,oil:0,wat:0,u5:0,reg:0,to:20,tw:11});sag('Alles steht. Erster Schritt: Ölpumpe einschalten.');gehe('sw_oil')};
+$('auto').onclick=()=>{if(auto)return stopAuto();simAn();if(ST.every(s=>s.ok())){$('kalt').onclick()}auto={i:-1,w:0};$('auto').textContent='Anhalten'};
+function autoLauf(dt){const j=ST.findIndex(s=>!s.ok());if(j<0){stopAuto();sag('SAQ ist auf Sendung.');zeig('tafel','ia');wahl('ia');morse($('msg').value,true);return}
+  if(j!==auto.i){auto.i=j;auto.w=1.3;gehe(ST[j].id);sag('Schritt '+(j+1)+': '+ST[j].t)}
+  if((auto.w-=dt)<0)ST[j].tu(dt)}
+
+/* Morsen */
+const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.','.':'.-.-.-',',':'--..--','?':'..--..','/':'-..-.','=':'-...-','+':'.-.-.','Ä':'.-.-','Ö':'---.','Ü':'..--'};
+let mq=null;
+function morse(t,endlos){const q=[];t=t.toUpperCase();for(let i=0;i<t.length;i++){const c=MC[t[i]];if(!c){q.push([0,4,i]);continue}for(const z of c)q.push([1,z==='.'?1:3,i],[0,1,i]);q.push([0,2,i])}q.push([0,14,t.length]);mq=q.some(x=>x[0])?{q,i:0,r:q[0][1],t,endlos}:null}
+function morseAus(){mq=null;$('lauf').textContent=''}
+function morseTakt(dt){if(!mq)return 0;mq.r-=dt/.1;while(mq.r<=0){if(++mq.i>=mq.q.length){if(!mq.endlos){morseAus();return 0}mq.i=0}mq.r+=mq.q[mq.i][1]}
+  const p=mq.q[mq.i][2],s=mq.t.slice(Math.max(0,p-22),p+1);if(mq.p!==s){mq.p=s;$('lauf').textContent=s}return mq.q[mq.i][0]}
+$('send').onclick=()=>{simAn();if(!S.sw_send)sag('Die Sendefreigabe ist aus. Es geht nichts in die Antenne.');morse($('msg').value,true)};$('stopp').onclick=morseAus;
+const tk=$('taste'),ta=v=>{if(v){simAn();mq&&morseAus()}taste=v;tk.classList.toggle('an',!!v)};
+tk.onpointerdown=e=>{try{tk.setPointerCapture(e.pointerId)}catch{}ta(1)};tk.onpointerup=tk.onpointercancel=tk.onblur=()=>ta(0);tk.oncontextmenu=e=>e.preventDefault();
+tk.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();ta(1)}};tk.onkeyup=()=>ta(0);
+let ac,gain;$('ton').onclick=e=>{const b=e.currentTarget;if(!ac){ac=new AudioContext();const o=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;o.frequency.value=700;o.connect(gain).connect(ac.destination);o.start()}const a=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',a);b.textContent=a?'Ton ausschalten':'Ton einschalten';a?ac.resume():ac.suspend()};
+
+/* Fernanzeige: gleiche Schnittstelle für Server (SSE), Artefakt-Datenbank und postMessage */
+let dbDoc=null,sse=false,letzte=0;
+const gut=o=>{const r={};if(o&&typeof o==='object')for(const k in o)if((k in V||k in S)&&Number.isFinite(+o[k]))r[k]=+o[k];return r};
+function empfang(o){const g=gut(o);if('key'in g){const k=g.key>.5?1:0;for(const x of['k1','c1','c2','c3','c4','rl'])if(!(x in g))g[x]=k;if(!('k2'in g))g.k2=1-k}Object.assign(R,g);letzte=Date.now()}
+function setModus(m){if(m===modus)return;modus=m;stopAuto();if(m==='live')morseAus();$('mSim').setAttribute('aria-pressed',m==='sim');$('mLive').setAttribute('aria-pressed',m==='live');wahl(sel);$('kalt').disabled=$('auto').disabled=false;sag(m==='sim'?'Simulation aktiv. Schalter und Handräder lassen sich bedienen.':'Fernanzeige aktiv.')}
+let bleib=false;const feed=o=>{empfang(o);if(!bleib)setModus('live')},simAn=()=>{bleib=true;setModus('sim')};$('mSim').onclick=simAn;$('mLive').onclick=()=>{bleib=false;if(!letzte)Object.assign(R,V);setModus('live')};
+window.SAQ={set(o){bleib=false;feed(o)},get:()=>({...V}),mode:m=>m?setModus(m==='sim'?'sim':'live'):modus,tags:()=>GEO.meters.map(({id,min,max})=>({id,min,max,unit:EH[id],name:TEXT[id].t}))};
+addEventListener('message',e=>{if(e.data&&e.data.type==='saq:set')SAQ.set(e.data.values)});
+if(location.protocol.startsWith('http')&&!window.claude)fetch('api/v1/values').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.values)return;sse=true;const es=new EventSource('api/v1/stream');es.onmessage=e=>{const o=JSON.parse(e.data);if(Object.keys(o).length)feed(o)}}).catch(()=>{});
+if(window.claude?.use)claude.use('db').then(db=>{if(!db)return;dbDoc=db.doc('live/values');let erst=true;dbDoc.onSnapshot(s=>{if(!s.exists){erst=false;return}if(erst)empfang(s.data().v);else feed(s.data().v);erst=false},()=>{})}).catch(()=>{});
+const at=$('aTag');at.innerHTML=GEO.meters.map(m=>`<option value="${m.id}">${TEXT[m.id].t}</option>`).join('');at.value='ia';
+const basis=()=>sse?location.origin+location.pathname.replace(/[^/]*$/,''):'http://DEIN-SERVER:8017/';
+function apiForm(neu){const m=MET[at.value],r=$('aVal');if(neu){r.min=m.min;r.max=m.max;r.step=(m.max-m.min)/200;r.value=m.mark??(m.min+m.max)/2}$('aOut').textContent=wert(m.id,+r.value);
+  $('curl').textContent=`curl -X PATCH ${basis()}api/v1/values \\\n  -H "Content-Type: application/json" \\\n  -d '{"${m.id}": ${+(+r.value).toFixed(2)}}'`}
+at.onchange=()=>apiForm(1);$('aVal').oninput=()=>apiForm();apiForm(1);
+let laeuft=false;$('aSend').onclick=async()=>{if(laeuft)return;laeuft=true;const id=at.value,o={[id]:+(+$('aVal').value).toFixed(2)};if(!letzte)Object.assign(R,V);SAQ.set(o);let t='Nur in diesem Fenster angezeigt.';
+  try{if(sse){const r=await fetch('api/v1/values',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});t=r.ok?'An den Server gesendet. Alle offenen Anzeigen folgen.':'Der Server hat abgelehnt ('+r.status+').'}
+  else if(dbDoc){const v={};for(const k in R)v[k]=Math.round(R[k]*100)/100;await dbDoc.set({v,ts:Date.now()});t='Gesendet. Alle, die diese Seite offen haben, sehen den Wert.'}}catch{t='Senden an andere war nicht erlaubt. Der Wert gilt nur in diesem Fenster.'}
+  $('aInfo').textContent=t;laeuft=false;zeig(wo(id),id);wahl(id)};
+$('tags').innerHTML=GEO.meters.map(m=>`<tr><td>${m.id}</td><td>${TEXT[m.id].t}</td><td>${String(m.min).replace('-','−')} bis ${m.max} ${EH[m.id]}</td><td id="t_${m.id}"></td></tr>`).join('')+GEO.switches.concat(GEO.wheels,['key']).map(id=>`<tr><td>${id}</td><td>${TEXT[id]?.t||'Morsetaste'}</td><td>${GEO.wheels.includes(id)?'0 bis 1':'0 oder 1'}</td><td id="t_${id}"></td></tr>`).join('');
+
+/* Takt */
+let t0=performance.now(),rest=0,ph=0,uhr=0;const vis={};
+function bild(id,k){const s=sprites[id];if(!s||vis[id]===k)return;vis[id]=k;for(let i=1;i<s.length;i++)s[i].classList.toggle('on',i===k)}
+function takt(t){
+  let dt=Math.min(.1,(t-t0)/1000);t0=t;
+  if(modus==='sim'){if(auto)autoLauf(dt);const k=morseTakt(dt)||taste;rest+=dt;while(rest>=.01){step(.01,k);rest-=.01}}else{const g=1-Math.exp(-dt/.12);for(const k in R)V[k]=(k in MET||RAD.has(k))?(V[k]??0)+(R[k]-(V[k]??0))*g:R[k]}
+  if(gain)gain.gain.setTargetAtTime(V.key>.5&&V.ia>8?.12:0,ac.currentTime,.006);
+  for(const id in needles){const n=needles[id],z=clamp(frac(MET[id],V[id]??0),-.05,1.06),w=id==='ia'?11:id==='n'?9:16;for(let i=0;i<2;i++){n.v+=((z-n.p)*w*w-n.v*w*1.35)*dt/2;n.p+=n.v*dt/2}
+    if(GEO.geo[blatt][id]&&Math.abs(n.p-(n.q??9))>.0004){n.q=n.p;const a=`rotate(${(-50+100*n.p).toFixed(2)} 0 230)`;n.a.setAttribute('transform',a);n.s.setAttribute('transform',a)}}
+  for(const id in sprites){if(!GEO.geo[blatt][id])continue;if(RAD.has(id)){const f=((-(V[id]??0)*30)%6+6)%6;bild(id,Math.floor(f))}else if(id in V)bild(id,V[id]>.5?1:0)}
+  if(blatt==='hall'){if(!ruhig&&V.n>1){ph=(ph+dt*V.n/2115*14)%6;for(const r of rots)bild(r,Math.floor((r==='r3'?ph*1:ph*.5+3)%6))}for(const[i,l]of levels)l.style.height=(i===1?V.w1:i===2?V.w2:.5)*100+'%'}
+  if((uhr+=dt)>.15){uhr=0;dock();$('hz').textContent=nf.format(V.n*488/60)+' Hz';schritte();if(blatt==='hall')for(const[r,f]of ros)r.textContent=f();
+    if(modus==='live'&&letzte){const s=Math.round((Date.now()-letzte)/1000);sag(s<15?'Fernanzeige: Werte sind aktuell.':'Fernanzeige: letzter Wert vor '+(s<120?s+' Sekunden':Math.round(s/60)+' Minuten')+'. Die Anzeige kann veraltet sein.')}
+    if(document.querySelector('details').open)for(const id in V){const c=$('t_'+id);if(c)c.textContent=MET[id]?wert(id,V[id]):n1.format(V[id])}}
+  requestAnimationFrame(takt)}
+Object.assign(M,{a:1,b:0,n:2115,oil:2,wat:3,u5:500,to:47,tw:21});for(let i=0;i<400;i++)step(.02,0);
+const los=d=>{if(d&&d.S){Object.assign(S,d.S);Object.assign(M,d.M);if(d.msg)$('msg').value=d.msg}const h=location.hash.slice(1),b=(d&&d.b)||(BL.some(x=>x[0]===h)?h:'tafel');zeig(b);wahl(d&&TEXT[d.sel]?d.sel:b==='tafel'?'ia':b==='hall'?'gen':b==='hf'?'td':b==='rel'?'k2':'u250');if(b==='tafel')zeig('tafel','ia');morse($('msg').value,true);requestAnimationFrame(takt)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:{...S},M:{...M},b:blatt,sel,msg:$('msg').value}));hot?.ready?hot.ready(los):los(hot?.data);
+}
+</script></body></html>
