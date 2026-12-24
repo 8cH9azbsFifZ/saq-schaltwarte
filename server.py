@@ -24,15 +24,15 @@ stand, hoerer, sperre = {}, set(), threading.Lock()
 
 def pruefe(daten):
     if not isinstance(daten, dict) or not daten:
-        raise ValueError("JSON-Objekt mit mindestens einem Wert erwartet")
+        raise ValueError("expected a JSON object with at least one value")
     out = {}
     for k, v in daten.items():
         if k not in ERLAUBT:
-            raise ValueError(f"unbekannter Name: {k}")
+            raise ValueError(f"unknown name: {k}")
         if isinstance(v, bool):
             v = int(v)
         if not isinstance(v, (int, float)) or not math.isfinite(v):
-            raise ValueError(f"{k}: Zahl erwartet")
+            raise ValueError(f"{k}: expected a number")
         out[k] = v
     return out
 
@@ -94,21 +94,21 @@ class H(SimpleHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         if n > 65536:
             self.close_connection = True
-            return self.antwort(413, {"fehler": "zu groß"})
+            return self.antwort(413, {"error": "too large"})
         roh = self.rfile.read(n)
         if self.path.split("?")[0] != "/api/v1/values":
-            return self.antwort(404, {"fehler": "nicht gefunden"})
+            return self.antwort(404, {"error": "not found"})
         if TOKEN:
             if not hmac.compare_digest(self.headers.get("Authorization", "").encode(), f"Bearer {TOKEN}".encode()):
-                return self.antwort(401, {"fehler": "Token fehlt oder ist falsch"})
+                return self.antwort(401, {"error": "token missing or wrong"})
         elif self.client_address[0] not in ("127.0.0.1", "::1"):
-            return self.antwort(403, {"fehler": "Schreiben von außen nur mit SAQ_TOKEN"})
+            return self.antwort(403, {"error": "remote writes need SAQ_TOKEN"})
         if "application/json" not in self.headers.get("Content-Type", ""):
-            return self.antwort(415, {"fehler": "Content-Type application/json erwartet"})
+            return self.antwort(415, {"error": "expected Content-Type application/json"})
         try:
             neu = pruefe(json.loads(roh))
         except ValueError as e:
-            return self.antwort(400, {"fehler": str(e)})
+            return self.antwort(400, {"error": str(e)})
         with sperre:
             stand.update(neu)
             for q in list(hoerer):
@@ -126,5 +126,5 @@ if __name__ == "__main__":
     a = a.parse_args()
     s = ThreadingHTTPServer((a.host, a.port), H)
     s.daemon_threads = True
-    print(f"SAQ-Schaltwarte: http://{a.host}:{a.port}", flush=True)
+    print(f"SAQ Control Room: http://{a.host}:{a.port}", flush=True)
     s.serve_forever()

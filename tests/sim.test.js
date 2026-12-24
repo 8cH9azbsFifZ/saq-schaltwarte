@@ -3,7 +3,7 @@
 const a=require('assert'),{S,V,START,step,motorSperre}=require('../docs/sim.js');
 const lauf=(t,k)=>{for(let i=0;i<t*50;i++)step(.02,typeof k==='function'?k(i):k)};
 Object.assign(S,START);lauf(2,0);
-a(motorSperre().includes('Ölpumpe'));
+a(motorSperre().includes('oil pump'));
 Object.assign(S,{sw_oil:1,sw_wat:1,sw_air:1});lauf(4,0);a.equal(motorSperre(),'');
 S.sw_a=1;lauf(6,0);Object.assign(S,{sw_500:1,wexc:.8,sw_motor:1});lauf(15,0);
 S.w1=.6;S.sw_reg=1;lauf(15,0);a(Math.abs(V.df)<15,'Frequenz '+V.df);

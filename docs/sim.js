@@ -5,9 +5,9 @@ const LAUF={sw_oil:1,sw_wat:1,sw_air:1,sw_a:1,sw_b:0,sw_500:1,sw_reg:1,sw_motor:
 const S={...LAUF},V={},M={a:0,b:0,n:0,reg:0,oil:0,wat:0,to:20,tw:11,u5:0};
 const NSYNC=2230,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=(x,z,dt,t)=>x+(z-x)*(1-Math.exp(-dt/t));
 function motorSperre(){
-  if(M.oil<1.2)return'Zuerst die Ölpumpe einschalten und auf Druck warten.';
-  if(M.wat<1.5)return'Zuerst die Kühlwasserpumpe einschalten und auf Druck warten.';
-  if(S.w1>.35)return'Flüssigkeitswiderstand 1 steht zu hoch. Zum Anfahren unter 35 % stellen.';
+  if(M.oil<1.2)return'Switch on the oil pump first and wait for pressure.';
+  if(M.wat<1.5)return'Switch on the cooling water pump first and wait for pressure.';
+  if(S.w1>.35)return'Liquid rheostat 1 is too high. Set it below 35 % to start.';
   return'';
 }
 function step(dt,key){
