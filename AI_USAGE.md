@@ -38,7 +38,7 @@ Anpassbar: `git config ai-tokens.effort-factor`, `ai-tokens.rate-{code,tests,doc
 
 | Commits | Calls | Input | Cached | Output | AIU | Std. ohne KI |
 |--:|--:|--:|--:|--:|--:|--:|
-| 3 | 532 | 120532229 | 115948027 | 1173343 |  | 91.0 |
+| 4 | 762 | 174436302 | 169139833 | 1433351 |  | 101.5 |
 
 ## Commits
 
@@ -46,4 +46,5 @@ Anpassbar: `git config ai-tokens.effort-factor`, `ai-tokens.rate-{code,tests,doc
 |---|---|---|---|--:|--:|--:|--:|--:|---|--:|
 | e1691180 | 2026-12-24T11:07+01:00 | docs: Veröffentlichung vorbereitet, Lizenzen, Quellen und Dokumentation | claude-code/claude-opus-5-6 | 11 | 2088592 | 1982337 | 25784 |  | 25/2/1366/10/65 | 25.1 |
 | f06a1c29 | 2026-12-24T11:17+01:00 | feat: Oberfläche, Erklärungen und Dokumentation auf Englisch | claude-code/claude-opus-5-6 | 9 | 2418021 | 2335124 | 24761 |  | 137/1/122/2/257 | 12.3 |
-| 87cc3206 | 2026-12-24T19:19+01:00 | (offen) | claude-code/claude-fable-5-2, claude-code/claude-opus-5-6 | 512 | 116025616 | 111630566 | 1122798 |  | 715/47/89/79/409 | 53.6 |
+| 87cc3206 | 2026-12-24T19:19+01:00 | feat!: Schaltwarte fotorealistisch in 8K, Maschinenhalle und Antennense… | claude-code/claude-fable-5-2, claude-code/claude-opus-5-6 | 512 | 116025616 | 111630566 | 1122798 |  | 715/47/89/79/409 | 53.6 |
+| 5f265529 | 2026-12-24T22:12+01:00 | (offen) | claude-code/claude-fable-5-2 | 230 | 53904073 | 53191806 | 260008 |  | 120/44/36/2/41 | 10.5 |

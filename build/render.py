@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Rendert je Ansicht das Grundbild und alle Zustandsbilder der Bedienelemente.
 
-Aufruf:  python build/render.py [Ansicht ...] [--samples 192] [--pct 100]
+Aufruf:  python build/render.py [Ansicht ...] [--samples 192] [--pct 100] [--only en]
 Ansichten: wand, motor, regler, sender (Schalttafel), halle (Maschinenhalle) und antenne (Außenansicht). Ohne Angabe: alle.
 
 Je Ansicht entstehen in out/<Ansicht>/:
@@ -9,7 +9,11 @@ Je Ansicht entstehen in out/<Ansicht>/:
   <id>_<k>.png        Ausschnitt des Bedienelements id im Zustand k
   <id>_g0.png, _g1    Ausschnitt eines Instruments ohne und mit Glas (daraus wird die Spiegelung)
   geo.json            Lage aller Elemente in Bildpunkten
-pack.py setzt daraus die Bilder und Daten für den Browser zusammen."""
+  en_<i>.png, en.json Ausschnitt je Schild mit englischer Fassung und seine Lage
+  en_<id>_<k>.png     Zustandsbilder neben einem Schild, englisch
+pack.py setzt daraus die Bilder und Daten für den Browser zusammen.
+
+--only en rendert nur die englischen Schilder nach und lässt alles andere in out/<Ansicht>/ stehen."""
 import os, sys, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
@@ -42,7 +46,7 @@ def cam_matrix():
     return P
 
 
-def run(view, samples, pct):
+def run(view, samples, pct, only=None):
     t0 = time.time()
     if view == 'halle':
         import hall as mod
@@ -64,12 +68,51 @@ def run(view, samples, pct):
     S.render.image_settings.color_depth = '8'
     out = lib.OUT + view + '/'
     os.makedirs(out, exist_ok=True)
-    for f in os.listdir(out):
-        os.remove(out + f)
     glass = [o for o in S.objects if o.name.startswith('glass')]
     for o in glass:
         o.hide_render = True
     show(mod.DEF)
+    if only != 'en':
+        elements(view, mod, info, out, glass, t0)
+    if hasattr(mod, 'english'):
+        english(view, mod, out)
+    print(view, 'fertig:', len(os.listdir(out)), 'Dateien,', round(time.time() - t0), 's', flush=True)
+
+
+def english(view, mod, out):
+    """Englische Schilder: Szene umstellen, je sichtbarem Schild einen Ausschnitt rendern. Der Browser legt sie über das Original.
+    Zustandsbilder, deren Rahmen ein Schild berührt (Lichtschein einer Lampe, Schatten eines Hebels), kommen englisch dazu."""
+    for f in os.listdir(out):
+        if f.startswith('en_') or f == 'en.json':
+            os.remove(out + f)
+    en = []
+    quads = mod.english()
+    bpy.context.view_layer.update()              # ohne das steht die Kamera beim ersten Schild noch am Ursprung (--only en rendert vorher nichts)
+    for q in quads:
+        c = proj(*(sum(p[i] for p in q) / len(q) for i in range(3)))
+        r = proj_box(q, 6)
+        if not (8 < c[0] < lib.RX - 8 and 8 < c[1] < lib.RY - 8) or r[2] < 10 or r[3] < 8:
+            continue
+        crop(r, out + f'en_{len(en)}.png')
+        en.append(dict(rect=r, quad=[proj(*p) for p in q]))
+    json.dump(en, open(out + 'en.json', 'w'))
+    hit = lambda a, b: a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+    n = 0
+    for id, g in json.load(open(out + 'geo.json'))['items'].items():
+        if g.get('n') and 'rect' in g and g['kind'] != 'rot' and any(hit(g['rect'], e['rect']) for e in en):
+            for kk in range(g['n']):
+                show({**mod.DEF, id: kk})
+                crop(g['rect'], out + f'en_{id}_{kk}.png')
+                n += 1
+            show(mod.DEF)
+    print(view, len(en), 'englische Schilder,', n, 'englische Zustandsbilder', flush=True)
+
+
+def elements(view, mod, info, out, glass, t0):
+    """Grundbild, Zustandsbilder und Gläser; schreibt geo.json."""
+    S = lib.S
+    for f in os.listdir(out):
+        os.remove(out + f)
     S.render.use_border = False
     S.render.filepath = out + 'base.png'
     bpy.ops.render.render(write_still=True)
@@ -130,7 +173,7 @@ def run(view, samples, pct):
         geo[id] = g
     extra = dict(P=cam_matrix(), world=mod.WORLD) if view == 'antenne' else {}
     json.dump(dict(w=lib.RX, h=lib.RY, items=geo, **extra), open(out + 'geo.json', 'w'))
-    print(view, 'fertig:', len(geo), 'Elemente,', len(os.listdir(out)), 'Dateien,', round(time.time() - t0), 's', flush=True)
+    print(view, len(geo), 'Elemente', flush=True)
 
 
 if __name__ == '__main__':
@@ -142,4 +185,4 @@ if __name__ == '__main__':
         for v in views:
             subprocess.run([sys.executable, os.path.abspath(__file__), v] + [x for k, w in opt.items() for x in ('--' + k, w)], check=True)
     else:
-        run(views[0], int(opt.get('samples', 192)), float(opt.get('pct', 100)))
+        run(views[0], int(opt.get('samples', 192)), float(opt.get('pct', 100)), opt.get('only'))

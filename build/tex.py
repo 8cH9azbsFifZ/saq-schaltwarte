@@ -16,7 +16,7 @@ for fam, pat in (('S', 'sofia-sans-condensed-latin-%d-normal.woff2'), ('T', 'sof
         p = 'docs/fonts/' + pat % w
         if os.path.exists(p):
             FONT += f"@font-face{{font-family:{fam};font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(open(p, 'rb').read()).decode()})}}"
-INK = '#14110d'
+INK = '#060504'
 PAPER = '#ece7d8'
 
 
@@ -36,27 +36,27 @@ def ge_dial(m):
         o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}" stroke-width="{w}"/>')
 
     a, b = P(0, ra), P(1, ra)
-    o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}A{ra} {ra} 0 0 1 {b[0]:.1f} {b[1]:.1f}" stroke-width="5" fill="none"/>')
+    o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}A{ra} {ra} 0 0 1 {b[0]:.1f} {b[1]:.1f}" stroke-width="12" fill="none"/>')
     if m.get('band'):      # Doppellinie wie bei manchen GE-Skalen
         a, b = P(0, ra + 40), P(1, ra + 40)
-        o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}A{ra + 40} {ra + 40} 0 0 1 {b[0]:.1f} {b[1]:.1f}" stroke-width="3" fill="none"/>')
+        o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}A{ra + 40} {ra + 40} 0 0 1 {b[0]:.1f} {b[1]:.1f}" stroke-width="6" fill="none"/>')
     for v in m.get('minor', []):
-        tick(v, 40, 4)
+        tick(v, 46, 9)
     for v in m.get('mid', []):
-        tick(v, 54, 5)
+        tick(v, 62, 13)
     for v, lab in m['major']:
-        tick(v, 72, 8)
+        tick(v, 86, 20)
         if lab is None:
             continue
-        t = P(frac(m, v), ra + 132)
-        fs = 98 if len(lab) < 4 else 80
-        o.append(f'<text x="{t[0]:.1f}" y="{t[1] + fs * .34:.1f}" font-size="{fs}" font-weight="600" transform="skewX(-9)" style="transform-box:fill-box;transform-origin:center">{lab}</text>')
+        t = P(frac(m, v), ra + 168)
+        fs = 168 if len(lab) < 3 else 138 if len(lab) < 4 else 108
+        o.append(f'<text x="{t[0]:.1f}" y="{t[1] + fs * .34:.1f}" font-size="{fs}" font-weight="700" transform="skewX(-9)" style="transform-box:fill-box;transform-origin:center">{lab}</text>')
     for v, lab in m.get('inner', []):
         t = P(frac(m, v), ra - 70)
-        o.append(f'<text x="{t[0]:.1f}" y="{t[1] + 20:.1f}" font-size="56" font-weight="600">{lab}</text>')
-        tick(v, -26, 5)
-    ty = py - (ra + 268)
-    o.append(f'<text x="0" y="{ty:.0f}" font-size="62" font-weight="700" letter-spacing="7">{m["unit"]}</text>')
+        o.append(f'<text x="{t[0]:.1f}" y="{t[1] + 20:.1f}" font-size="66" font-weight="700">{lab}</text>')
+        tick(v, -28, 9)
+    ty = py - (ra + 292)
+    o.append(f'<text x="0" y="{ty:.0f}" font-size="58" font-weight="700" letter-spacing="7">{m["unit"]}</text>')
     if m.get('brand'):
         o.append(f'<text x="0" y="{ty - 74:.0f}" font-size="74" font-weight="600" font-style="italic" font-family="Snell Roundhand,Apple Chancery,cursive">{m["brand"]}</text>')
     if m.get('mid_text'):
@@ -74,15 +74,15 @@ def nick_dial(m):
     P = lambda f, r: (r * math.sin(math.radians(-sw + 2 * sw * f)), py + r * math.cos(math.radians(-sw + 2 * sw * f)))
     o = []
     a, b = P(0, ra), P(1, ra)
-    o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}A{ra} {ra} 0 0 0 {b[0]:.1f} {b[1]:.1f}" stroke-width="5" fill="none"/>')
+    o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}A{ra} {ra} 0 0 0 {b[0]:.1f} {b[1]:.1f}" stroke-width="12" fill="none"/>')
     for v in m.get('minor', []):
-        a, b = P(frac(m, v), ra), P(frac(m, v), ra - 38)
-        o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}" stroke-width="4"/>')
-    for v, lab in m['major']:
-        a, b = P(frac(m, v), ra), P(frac(m, v), ra - 70)
+        a, b = P(frac(m, v), ra), P(frac(m, v), ra - 42)
         o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}" stroke-width="8"/>')
-        t = P(frac(m, v), ra - 125)
-        o.append(f'<text x="{t[0]:.1f}" y="{t[1] + 26:.1f}" font-size="74" font-weight="600" stroke="none" fill="{INK}">{lab}</text>')
+    for v, lab in m['major']:
+        a, b = P(frac(m, v), ra), P(frac(m, v), ra - 78)
+        o.append(f'<path d="M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}" stroke-width="20"/>')
+        t = P(frac(m, v), ra - 160)
+        o.append(f'<text x="{t[0]:.1f}" y="{t[1] + 40:.1f}" font-size="118" font-weight="700" stroke="none" fill="{INK}">{lab}</text>')
     o.append(f'<text x="0" y="60" font-size="330" font-weight="400" stroke="none" fill="{INK}" font-family="T">{m["unit"]}</text>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1000 -1000 2000 2000" width="1024" height="1024" text-anchor="middle" font-family="S" stroke="{INK}" fill="none">'
             f'<rect x="-1000" y="-1000" width="2000" height="2000" fill="#efe9d6" stroke="none"/>{"".join(o)}</svg>')
@@ -94,12 +94,12 @@ def edge_dial(m):
     o = []
     X = lambda v: EDGE['x0'] * W + (EDGE['x1'] - EDGE['x0']) * W * frac(m, v)
     for v in m.get('minor', []):
-        o.append(f'<path d="M{X(v):.1f} 168L{X(v):.1f} 196" stroke-width="3"/>')
+        o.append(f'<path d="M{X(v):.1f} 168L{X(v):.1f} 196" stroke-width="7"/>')
     for v, lab in m['major']:
-        o.append(f'<path d="M{X(v):.1f} 146L{X(v):.1f} 196" stroke-width="6"/>')
+        o.append(f'<path d="M{X(v):.1f} 138L{X(v):.1f} 196" stroke-width="14"/>')
         if lab:
-            fs = 76 if len(lab) < 4 else 62
-            o.append(f'<text x="{X(v):.1f}" y="122" font-size="{fs}" font-weight="600" stroke="none" fill="{INK}" transform="skewX(-8)" style="transform-box:fill-box;transform-origin:center">{lab}</text>')
+            fs = 108 if len(lab) < 4 else 80
+            o.append(f'<text x="{X(v):.1f}" y="116" font-size="{fs}" font-weight="700" stroke="none" fill="{INK}" transform="skewX(-8)" style="transform-box:fill-box;transform-origin:center">{lab}</text>')
     if m.get('diamond'):
         x = X(m['diamond'])
         o.append(f'<path d="M{x:.1f} 318l16 26l-16 26l-16 -26z" fill="{INK}" stroke="none"/>')
@@ -110,15 +110,22 @@ def edge_dial(m):
 SERIF = 'Copperplate,"Copperplate Gothic Bold",Baskerville,S'
 
 
-def plate(lines, style='ivory'):
-    """Bezeichnungsschild mit gravierter Schrift. Gibt (Breite in m, Höhe in m, SVG) zurück."""
+def plate(lines, style='ivory', size=None):
+    """Bezeichnungsschild mit gravierter Schrift. Gibt (Breite in m, Höhe in m, SVG) zurück.
+    size = (Breite, Höhe) in Bildpunkten: das Schild behält diese Größe, die Schrift wird eingepasst (englische Fassung)."""
     n = len(lines)
     longest = max(len(l) for l in lines)
     fs = 44
-    wpx = max(240, int(longest * fs * .72 + 70))
-    hpx = int(n * fs * 1.12 + 36)
+    if size:
+        wpx, hpx = size
+        fs = min(44, (wpx - 60) / (longest * .72), (hpx - 22) / (n * 1.12))
+        top = (hpx - n * fs * 1.12) / 2
+    else:
+        wpx = max(240, int(longest * fs * .72 + 70))
+        hpx = int(n * fs * 1.12 + 36)
+        top = 18
     bg, fg = {'ivory': ('#e9e2cd', '#14110d'), 'brass': ('#000', '#fff'), 'black': ('#000', '#fff')}[style]
-    t = ''.join(f'<text x="50%" y="{18 + fs * .82 + i * fs * 1.12:.0f}" font-size="{fs}" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="{fg}">{l}</text>' for i, l in enumerate(lines))
+    t = ''.join(f'<text x="50%" y="{top + fs * .82 + i * fs * 1.12:.0f}" font-size="{fs:.1f}" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="{fg}">{l}</text>' for i, l in enumerate(lines))
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{wpx}" height="{hpx}" font-family=\'{SERIF}\'><rect width="100%" height="100%" fill="{bg}"/>{t}</svg>'
     scale = PLATE_MM_PER_PX / 1000
     return wpx * scale, hpx * scale, svg
@@ -138,9 +145,9 @@ def chart():
             f'<path d="M{" L".join(pts)}" fill="none" stroke="#b02a22" stroke-width="3"/></svg>')
 
 
-def sign():
+def sign(lines=SIGN):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" font-family="T" text-anchor="middle"><rect width="600" height="360" fill="#f4f1ea"/>'
-            '<text x="300" y="150" font-size="52" font-weight="700" fill="#c0306a">ANVÄND LIVLINA OCH</text><text x="300" y="235" font-size="52" font-weight="700" fill="#c0306a">BÄLTE VID GÅNG I STEGEN</text></svg>')
+            f'<text x="300" y="150" font-size="52" font-weight="700" fill="#c0306a">{lines[0]}</text><text x="300" y="235" font-size="52" font-weight="700" fill="#c0306a">{lines[1]}</text></svg>')
 
 
 def all_plates():
@@ -156,21 +163,29 @@ if __name__ == '__main__':
         g.set_content(f'<style>{FONT}*{{margin:0}}svg{{display:block}}</style><div id=d></div>')
         g.evaluate('()=>Promise.all(["S","T"].flatMap(f=>[400,600,700].map(w=>document.fonts.load(w+" 20px "+f,"ÅÄÖ1"))))')
 
-        def shot(svg, fn):
+        def shot(svg, fn, fit=False):
             g.evaluate('s=>{d.innerHTML=s;return document.fonts.ready}', svg)
+            if fit:                               # zu breite Zeilen stauchen, damit sie sicher auf das Schild passen
+                g.evaluate('()=>{const s=d.querySelector("svg"),m=s.width.baseVal.value-36;for(const t of s.querySelectorAll("text"))if(t.getComputedTextLength()>m){t.setAttribute("textLength",m);t.setAttribute("lengthAdjust","spacingAndGlyphs")}}')
             g.locator('svg').screenshot(path=fn)
 
         for m in meters:
             shot({'edge': edge_dial, 'nick': nick_dial, 'ge': ge_dial}[m['kind']](m), f'tex/d_{m["id"]}.png')
         shot(chart(), 'tex/x_chart.png')
         shot(sign(), 'tex/x_sign.png')
+        shot(sign(SIGN_EN), 'tex/x_sign_en.png', True)
+        n_en = 0
         for lines, st in all_plates().items():
             w, h, s = plate(list(lines), st)
             k = key('|'.join(lines) + st)
             W[k] = [w, h]
             shot(s, f'tex/p_{k}.png')
+            if st == 'ivory' and lines not in SAME:   # englische Fassung auf demselben Schild
+                px = (round(w * 1000 / PLATE_MM_PER_PX), round(h * 1000 / PLATE_MM_PER_PX))
+                shot(plate(list(EN[lines]), st, px)[2], f'tex/p_{k}_en.png', True)
+                n_en += 1
         for name, svg in EXTRA_SVG.items():
             shot(svg, f'tex/x_{name}.png')
         b.close()
     json.dump(W, open('tex/w.json', 'w'))
-    print(len(meters), 'Zifferblätter,', len(W), 'Schilder')
+    print(len(meters), 'Zifferblätter,', len(W), 'Schilder,', n_en, 'davon auch englisch')

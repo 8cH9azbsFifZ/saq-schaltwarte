@@ -46,4 +46,12 @@ let aus=303;while(V.nmot>0&&aus<1200){lauf(5);aus+=5}a(aus>420&&aus<660,'Auslauf
 Object.assign(S,LAUF);lauf(5);S.sw_main=0;lauf(1);a.equal(S.sw_motor,0);a.equal(S.sw_dc,0);a.equal(V.ul,0);
 // Ölmangel bei laufendem Motor löst aus
 kalt();Object.assign(S,{sw_main:1,sw_wat:1,sw_circ:1,sw_oil:1});lauf(12);S.sw_motor=1;lauf(20);S.sw_oil=0;lauf(8);a.equal(S.sw_motor,0,'Ölauslösung');a(M.trip.includes('oil'));
+// Morsegeber: Takt nach Morsenorm, Daten für den Lochstreifen, Telegramm vollständig sendbar
+{const {Geber,MORSE}=require('../docs/morse.js'),{TELEGRAMM}=require('../docs/telegramm.js'),g=Geber(15);
+ g.start('E T',false);a.equal(g.dauer(),18,'Dauer von "E T" in Punktlängen');
+ let an=0,n=0;while(g.aktiv()&&n++<1e5)an+=g.takt(.001);nah(an*.001,.32,.01,'Tastzeit von "E T" in Sekunden');a(g.fertig(),'Text bis zum Ende gesendet');
+ g.start('E',false);g.stop();a(!g.fertig(),'abgebrochen ist nicht fertig');
+ a.deepEqual([...new Set([...TELEGRAMM.text.toUpperCase()].filter(c=>c!==' '&&!MORSE[c]))],[],'jedes Zeichen des Telegramms hat einen Morsecode');
+ g.start(TELEGRAMM.text,false);a(g.folge().every((e,k)=>!e[0]||g.beginn(k)%2===0),'jedes Zeichen beginnt auf einem Transportloch');
+ nah(g.sekunden()/60,7.6,.6,'Dauer des Telegramms in Minuten');a(/^https:\/\/alexander\.n\.se\//.test(TELEGRAMM.quelle),'Quelle des Telegramms')}
 console.log('Simulation in Ordnung');

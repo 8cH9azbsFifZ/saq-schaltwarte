@@ -2,6 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SAQ Grimeton · The antenna</title>
+<link rel="preload" as="image" href="img/antenne_m.webp" fetchpriority="high">
 <meta name="description" content="The antenna of the VLF transmitter SAQ Grimeton: six towers, 1.9 km of wire, and how Morse characters leave it as waves 17.4 km long and cross the Atlantic.">
 <meta name="theme-color" content="#0b0a09">
 <meta property="og:title" content="SAQ Grimeton · The antenna"><meta property="og:type" content="website"><meta property="og:image" content="https://8ch9azbsfifz.github.io/saq-schaltwarte/img/antenne_k.webp">
@@ -33,11 +34,11 @@
 <div class="seg" role="group" aria-label="View"><button class="b" id="mA" aria-pressed="true">At the antenna</button><button class="b" id="mB" aria-pressed="false">Across the Atlantic</button></div></header>
 <div class="schiene"></div>
 <div class="rahmen"><div class="stage" id="stage">
-<div class="sheet" id="shA"><img id="bild" alt="Rendering of the six antenna towers of Grimeton at sunrise" src="img/antenne.webp"><canvas id="cA"></canvas></div>
+<div class="sheet" id="shA"><img id="bild" alt="Rendering of the six antenna towers of Grimeton at sunrise" src="img/antenne_m.webp" fetchpriority="high"><canvas id="cA"></canvas></div>
 <div class="sheet" id="shB" hidden><canvas id="cB"></canvas></div>
 </div><p class="masz" id="mzA">Not to scale: waves slowed 200,000 times and shortened so that dots and dashes show</p><p class="masz" id="mzB" hidden></p></div>
 <div class="kabel"></div>
-<div class="leiste"><button id="taste">Key</button><button class="b" id="loop" aria-pressed="true">Tape loop</button><input type="text" id="msg" maxlength="200" aria-label="Text to send in Morse code" value="CQ CQ CQ DE SAQ SAQ SAQ ="><button class="b p" id="send">Send message</button>
+<div class="leiste"><button id="taste">Key</button><button class="b" id="loop" aria-pressed="true">Tape loop</button><input type="text" id="msg" maxlength="200" aria-label="Text to send in Morse code" value="CQ CQ CQ DE SAQ SAQ SAQ ="><button class="b p" id="send">Send message</button><button class="b p" id="tg">2026 telegram</button>
 <button class="b" id="zl" hidden>Slow motion ×50</button><button class="b" id="dim" aria-pressed="true">Dimensions</button><button class="b" id="ton" aria-pressed="false">Sound</button>
 <p id="lauf" aria-live="off"></p><p id="info" role="status">The tape loop is running. Hold the key to send yourself.</p></div>
 <div class="schiene"></div>
@@ -53,7 +54,7 @@
 <section class="feld voll klein" data-f="D"><h2 style="font-size:24px">About this page</h2><p style="max-width:88ch">Part of the unofficial <a href="index.html">SAQ Grimeton control room</a> simulation. The picture is a computer rendering, not a photograph. Towers, wires, down-leads and coils follow the documented dimensions; the landscape, the buildings and the light are a free reconstruction. The waves are an illustration of the principle, not a field calculation.</p>
 <p style="max-width:88ch">Code: GPL-3.0-or-later. Images and texts: CC BY-SA 4.0. No cookies, nothing loaded from third-party servers. <a href="https://github.com/8cH9azbsFifZ/saq-schaltwarte">Source code and documentation</a></p></section>
 </main>
-<script src="texte.js"></script><script src="geo.js"></script><script src="morse.js"></script>
+<script src="texte.js"></script><script src="geo.js"></script><script src="morse.js"></script><script src="telegramm.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -71,6 +72,8 @@ const tk=$('taste');function halten(t,ein,aus){let h=false;const dn=()=>{if(!h){
   t.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();dn()}});t.addEventListener('keyup',up);t.oncontextmenu=e=>e.preventDefault()}
 halten(tk,()=>{taste=1;tk.classList.add('an')},()=>{taste=0;tk.classList.remove('an')});
 $('send').onclick=()=>{tel.start($('msg').value,false);sag('Sending your message.')};
+const TG=TELEGRAMM.text.toUpperCase(),tgAn=()=>tel.aktiv()&&tel.zeichen()===TG;
+$('tg').onclick=()=>{if(tgAn()){tel.stop();sag('Telegram stopped.')}else{tel.start(TELEGRAMM.text,false);sag('Sending the telegram SAQ sent on '+TELEGRAMM.tag+' ('+TELEGRAMM.anlass+'): about '+Math.round(tel.sekunden()/60)+' minutes at '+WPM+' words per minute.')}};
 $('loop').onclick=e=>{const a=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',a);a?band.start(SCHLEIFE,true):band.stop()};
 $('dim').onclick=e=>{masz=!masz;e.currentTarget.setAttribute('aria-pressed',masz)};
 $('zl').onclick=()=>{slow={20:50,50:200,200:20}[slow];$('zl').textContent='Slow motion ×'+slow;hist.length=0;zeitB=0};
@@ -174,6 +177,9 @@ const zahl=v=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(Ma
 /* Größe, Auswahl, Takt */
 function mass(){dp=Math.min(2,devicePixelRatio||1);for(const[c,s]of[[cA,$('shA')],[cB,$('shB')]]){const r=s.getBoundingClientRect();if(!r.width)continue;const d=dp,w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}}sc=cA.width/W}
 new ResizeObserver(mass).observe($('stage'));
+/* Laden in Stufen: unscharfe Vorschau sofort, dann das kleine Bild, das 4K-Bild nur für große oder hochauflösende Anzeigen */
+{const b=$('bild'),gross=()=>{const q=b.clientWidth*Math.min(2,devicePixelRatio||1)/(G&&G.m||1920);if(b.dataset.v||!(q>1.25||q>1.02&&innerWidth>=900))return;b.dataset.v=1;const i=new Image();i.src='img/antenne.webp';i.decode().then(()=>{b.src=i.src}).catch(()=>{})};
+ if(G&&G.lq)$('shA').style.background=`url(${G.lq}) center/100% 100%`;b.complete?gross():b.addEventListener('load',gross,{once:true});new ResizeObserver(gross).observe(b)}
 function wahl(id){const t=TEXT[id];if(!t)return;for(const b of document.querySelectorAll('.hit'))b.classList.toggle('sel',b.dataset.id===id);sel=id;$('dT').textContent=t.t;$('dZ').textContent=t.z;$('hM').textContent='What it does';$('dM').textContent=t.m;$('hF').textContent='How it works';$('dF').textContent=t.f;$('dQ').textContent=t.q?'Backed by sources.':'Assumed.'}
 if(G)for(const[id,g]of Object.entries(G.items).sort((a,b)=>b[1].hit[2]*b[1].hit[3]-a[1].hit[2]*a[1].hit[3])){const b=document.createElement('button');b.className='hit';b.dataset.id=id;const[x,y,w,h]=g.hit;Object.assign(b.style,{left:(x+w/2)/W*100+'%',top:(y+h/2)/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});b.title=TEXT[id]?.t||id;b.setAttribute('aria-label',b.title);b.onclick=()=>wahl(id);$('shA').append(b)}
 function setModus(m){modus=m;$('shA').hidden=m!=='A';$('shB').hidden=m!=='B';$('mA').setAttribute('aria-pressed',m==='A');$('mB').setAttribute('aria-pressed',m==='B');$('zl').hidden=m!=='B';$('dim').hidden=m!=='A';$('mzA').hidden=m!=='A';$('mzB').hidden=m!=='B';hist.length=0;unten=0;mass();
@@ -185,7 +191,7 @@ function takt(tn){const dt=Math.min(.1,(tn-t0)/1000);t0=tn;
   if(modus==='A'){zeitA+=dt;merke(zeitA,k);env+=(k-env)*Math.min(1,dt/.02);while(hist.length&&hist[0].b!==null&&VW*(zeitA-hist[0].b)>RMAX)hist.shift();malA(zeitA,env)}
   else{zeitB+=dt*zf;merke(zeitB,k);while(hist.length&&hist[0].b!==null&&zeitB-hist[0].b>.75)hist.shift();malB(zeitB)}
   if(gain)gain.gain.setTargetAtTime(k?.1:0,ac.currentTime,.006);
-  if((uhr+=dt)>.12){uhr=0;const s=folgt()?ext.txt:(tel.aktiv()?tel.text():band.text());if($('lauf').textContent!==s)$('lauf').textContent=s;if(folgt()&&!$('info').dataset.f){$('info').dataset.f=1;sag('Following the control room in the other window.')}}
+  if((uhr+=dt)>.12){uhr=0;const s=folgt()?ext.txt:(tel.aktiv()?tel.text():band.text());if($('lauf').textContent!==s)$('lauf').textContent=s;{const b=$('tg'),l=tgAn()?'Stop the telegram':'2026 telegram';if(b.textContent!==l)b.textContent=l}if(folgt()&&!$('info').dataset.f){$('info').dataset.f=1;sag('Following the control room in the other window.')}}
   requestAnimationFrame(takt)}
 setModus(location.hash==='#atlantic'||!G?'B':'A');requestAnimationFrame(takt);
 }

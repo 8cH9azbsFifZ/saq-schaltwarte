@@ -424,10 +424,10 @@ class N:
 
 
 def cached(fn):
-    def w(*a):
-        k = fn.__name__ + repr(a)
+    def w(*a, **kw):
+        k = fn.__name__ + repr(a) + repr(sorted(kw.items()))
         if k not in MATS:
-            MATS[k] = fn(*a)
+            MATS[k] = fn(*a, **kw)
         return MATS[k]
     return w
 
@@ -571,8 +571,11 @@ def m_plain(name, col, metal=0.0, rough=.5, coat=0.0, emit=None, es=0.0):
 
 
 @cached
-def m_image(path, rough=.5, coat=0.0, aged=.5, name=None):
-    """Bedruckte Fläche (Zifferblatt, Schild) mit leichter Vergilbung."""
+def m_image(path, rough=.5, coat=0.0, aged=.5, name=None, spec=None, gain=1.0):
+    """Bedruckte Fläche (Zifferblatt, Schild) mit leichter Vergilbung.
+
+    spec: Glanz der Oberfläche (klein = matt, die Druckfarbe bleibt unter starkem Licht schwarz).
+    gain: Helligkeit des Blatts (unter 1, damit es im Strahlerlicht nicht ausbrennt)."""
     n = N(name or os.path.basename(path))
     t = n.new('TexImage')
     t.image = bpy.data.images.load(path, check_existing=True)
@@ -581,16 +584,23 @@ def m_image(path, rough=.5, coat=0.0, aged=.5, name=None):
     n.link(n.tc.outputs['UV'], t.inputs['Vector'])
     d = dirt(n, 30)
     tint = n.mix(n.math('MULTIPLY', d, aged), (1, 1, 1), (.80, .72, .56))
-    n.to(n.mix(1.0, t.outputs[0], tint, 'MULTIPLY'), 'Base Color')
+    col = n.mix(1.0, t.outputs[0], tint, 'MULTIPLY')
+    if gain != 1.0:
+        col = n.mix(1.0, col, (gain, gain, gain), 'MULTIPLY')
+    n.to(col, 'Base Color')
     n.to(n.math('ADD', n.math('MULTIPLY', d, .15), rough - .07), 'Roughness')
     n.set(coat=coat, coatr=.15)
+    if spec is not None:
+        n.set(spec=spec)
     return n.m
 
 
 @cached
-def m_glass():
-    """Dünnes Fensterglas: spiegelt nach Fresnel, sonst durchsichtig, mit Wischschleier."""
-    n = N('glass')
+def m_glass(k=.95):
+    """Dünnes Fensterglas: spiegelt nach Fresnel, sonst durchsichtig, mit Wischschleier.
+
+    k: Stärke der Spiegelung; die Instrumente nehmen weniger, damit die Skala lesbar bleibt."""
+    n = N('glass' if k == .95 else 'glass%d' % round(k * 100))
     tr = n.n.new('ShaderNodeBsdfTransparent')
     gl = n.n.new('ShaderNodeBsdfGlossy')
     d = dirt(n, 40)
@@ -598,7 +608,7 @@ def m_glass():
     fr = n.n.new('ShaderNodeFresnel')
     fr.inputs[0].default_value = 1.5
     mx = n.n.new('ShaderNodeMixShader')
-    n.link(n.math('ADD', n.math('MULTIPLY', fr.outputs[0], .95), n.math('MULTIPLY', n.ramp(d, [(.55, 0.0), (.95, 1.0)]), .025)), mx.inputs[0])
+    n.link(n.math('ADD', n.math('MULTIPLY', fr.outputs[0], k), n.math('MULTIPLY', n.ramp(d, [(.55, 0.0), (.95, 1.0)]), .025 * k / .95)), mx.inputs[0])
     n.link(tr.outputs[0], mx.inputs[1])
     n.link(gl.outputs[0], mx.inputs[2])
     n.link(mx.outputs[0], n.o.inputs[0])

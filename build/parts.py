@@ -179,6 +179,14 @@ def fillet(pts, corners, d, n=7):
 
 
 # ---------------------------------------------------------------- Schilder
+LABELS = []                                     # Schilder mit englischer Fassung: (Texturdatei, vier Ecken) für render.py
+
+
+def en_quad(tex, x, y, z, w, h):
+    if os.path.exists(TEX + tex[:-4] + '_en.png'):
+        LABELS.append((tex, [(x - w / 2, y, z - h / 2), (x + w / 2, y, z - h / 2), (x + w / 2, y, z + h / 2), (x - w / 2, y, z + h / 2)]))
+
+
 def label(lines, x, z, y=0.0, style='ivory', scale=1.0):
     """Bezeichnungsschild im schwarzen Halter mit zwei Schrauben."""
     k = pkey(lines, style)
@@ -186,6 +194,7 @@ def label(lines, x, z, y=0.0, style='ivory', scale=1.0):
     w, h = w * scale, h * scale
     box(x - w / 2 - .004, x + w / 2 + .004, y - .0035, y, z - h / 2 - .004, z + h / 2 + .004, m_enamel(), .0008, name='lab_frame')
     plane_xz(x, y - .0037, z, w, h, m_image(TEX + f'p_{k}.png', .45, .1, .6), name='lab')
+    en_quad(f'p_{k}.png', x, y - .0037, z, w, h)
     for q in (-1, 1):
         box(x + q * (w / 2 + .004), x + q * (w / 2 + .013), y - .002, y, z - .0045, z + .0045, m_enamel(), .0008, name='lab_ear')
         screw(x + q * (w / 2 + .0085), z, y - .002, .0028, m_steel(.4))
@@ -207,6 +216,10 @@ def panel(x0, x1, z0, z1):
 
 
 # ---------------------------------------------------------------- Instrumente
+# Zifferblätter: matt und elfenbeinfarben statt glänzend weiß, damit die Skala im Strahlerlicht schwarz bleibt
+DIAL_SPEC, DIAL_GAIN, DIAL_GLASS = .06, .5, .5
+
+
 def ge_window(R, n=40):
     """Umriss des Skalenfensters relativ zur Gehäusemitte, im Gegenuhrzeigersinn."""
     co, ro = GE['win_outer'][0] * R, GE['win_outer'][1] * R
@@ -229,8 +242,8 @@ def ge_meter(m, needle=None):
         outline_plate(arc(0, 0, R * .978, 0, 360, 160)[:-1], [win], .0025, m_wrinkle(), (x, -D + .0005, z), name='face')
         ring(x, -D - .0012, z, R * .972, R * .021, m_copper(), 192, name='bead')
         tube([(x + a, -D - .0028, z + b) for a, b in win], R * .019, m_copper(), True, name='bead_w', smooth=False)
-        disc_xz(x, -D + .014, z, R * .972, m_image(TEX + f'd_{m["id"]}.png', .5, .05, .35), uvR=R, name='dial')
-        disc_xz(x, -D + .0035, z, R * .972, m_glass(), name='glass')
+        disc_xz(x, -D + .014, z, R * .972, m_image(TEX + f'd_{m["id"]}.png', .8, 0, .35, spec=DIAL_SPEC, gain=DIAL_GAIN), uvR=R, name='dial')
+        disc_xz(x, -D + .0035, z, R * .972, m_glass(DIAL_GLASS), name='glass')
         ring(x, -D - .003, pz, R * .335, R * .026, m_copper(.4), 128, name='bead_m')
         lathe([(R * .31, D - .0005), (R * .305, D + .006), (R * .27, D + .012), (R * .2, D + .017), (R * .15, D + .0185), (0, D + .0185)], m_enamel(), (x, 0, pz), seg=96, name='boss')
         if m.get('medal', True):
@@ -266,8 +279,8 @@ def nick_meter(m):
     with st() as g:
         lathe([(R * 1.18, 0), (R * 1.17, .008), (R * 1.08, .03), (R * 1.01, .048), (R * 1.0, .058)], m_enamel(), (x, 0, z), seg=128, name='nbase')
         lathe([(R * 1.0, .056), (R * 1.015, .062), (R * 1.01, .072), (R * .95, .078), (R * .905, .075), (R * .9, .066)], nickel(), (x, 0, z), seg=128, name='nbezel')
-        disc_xz(x, -.060, z, R * .91, m_image(TEX + f'd_{m["id"]}.png', .5, .05, .25), uvR=R, name='dial')
-        disc_xz(x, -.071, z, R * .905, m_glass(), name='glass')
+        disc_xz(x, -.060, z, R * .91, m_image(TEX + f'd_{m["id"]}.png', .8, 0, .25, spec=DIAL_SPEC, gain=DIAL_GAIN), uvR=R, name='dial')
+        disc_xz(x, -.071, z, R * .905, m_glass(DIAL_GLASS), name='glass')
         lathe([(R * .11, .060), (R * .11, .065), (R * .08, .067), (0, .067)], m_enamel(), (x, 0, pz), seg=48, name='nboss')
         lathe([(R * .05, .066), (R * .05, .0685), (0, .0685)], nickel(), (x, 0, pz), seg=24, name='nboss2')
         for q in (-1, 1):
@@ -306,8 +319,8 @@ def edge_meter(m):
                     l.data[lp.index].uv = ((i // 2) / cols, i % 2)
             return o
         z0, z1 = z - hw / 2, z + hw / 2
-        strip(z0, z1, 0, m_image(TEX + f'd_{m["id"]}.png', .5, .05, .35), 'edge_dial')
-        strip(z0 - .001, z1 + .001, .005, m_glass(), 'glass', -.005, 1.005, False)
+        strip(z0, z1, 0, m_image(TEX + f'd_{m["id"]}.png', .8, 0, .35, spec=DIAL_SPEC, gain=DIAL_GAIN), 'edge_dial')
+        strip(z0 - .001, z1 + .001, .005, m_glass(DIAL_GLASS), 'glass', -.005, 1.005, False)
         for zz in (z0 - .003, z1 + .003):
             strip(zz - .004, zz + .004, .0065, m_enamel(), 'edge_rim', -.03, 1.03, False)
         for q in (-1, 1):
@@ -644,6 +657,7 @@ def twin(c):
 def sign(c):
     x, z = c['x'], c['z']
     plane_xz(x, -.002, z, .15, .09, m_image(TEX + 'x_sign.png', .5, .2, .1), name='sign')
+    en_quad('x_sign.png', x, -.002, z, .15, .09)
     box(x - .075, x + .075, -.0018, 0, z - .045, z + .045, white(), 0, name='signb')
 
 

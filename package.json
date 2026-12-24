@@ -1,11 +1,11 @@
 {
   "name": "saq-schaltwarte",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Unofficial simulation of the control room of the VLF transmitter SAQ Grimeton",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "test": "node tests/sim.test.js && python3 tests/test_server.py"
+    "test": "node tests/sim.test.js && python3 tests/test_server.py && python3 tests/test_bilder.py"
   },
   "devDependencies": {
     "@fontsource/sofia-sans": "5.3.1",

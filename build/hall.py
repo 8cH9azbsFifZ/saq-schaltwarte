@@ -54,6 +54,38 @@ SUN_AZ, SUN_EL = 27.0, 17.5
 
 GROUPS = {}
 INFO = {}
+# Englische Fassung der schwedischen Beschriftungen. Die Halle hat erhabene Schrift statt Schildtexturen:
+# english() schreibt die Textobjekte um, render.py rendert je Schild einen Ausschnitt, der Browser legt ihn über das Original.
+HALL_EN = {'KYLVATTENPUMP': 'COOLING WATER PUMP', 'CIRKULATIONSPUMPAR': 'CIRCULATION PUMPS', 'HJÄLPOLJEPUMP': 'AUXILIARY OIL PUMP', 'FLÄKT': 'BLOWER',
+           'OLJETRYCK': 'OIL PRESSURE', 'KYLVATTEN': 'COOLING WATER', 'KOMP.': 'COMP.', 'TILL': 'ON', 'FRÅN': 'OFF',
+           'LIVSFARLIG': 'DANGER', 'LEDNING': 'LIVE WIRE', 'VIDRÖR EJ': 'DO NOT TOUCH'}
+EN = []                                         # (Textobjekt, englischer Text, größte Breite oder None, vier Ecken der Fläche dahinter)
+
+
+def sv(o, x0, x1, y, z0, z1, maxw=None):
+    """Merkt eine schwedische Beschriftung für die englische Fassung vor. Die Fläche dahinter wird im Bezug der Schrift
+    abgelegt: so stimmt sie auch, wenn die Baugruppe danach gedreht wird (Stütze mit der Instrumententafel)."""
+    if o.data.body in HALL_EN:
+        L = Matrix.LocRotScale(o.location, o.rotation_euler, None).inverted()
+        EN.append((o, HALL_EN[o.data.body], maxw, [L @ Vector(p) for p in ((x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1))]))
+    return o
+
+
+def english():
+    """Stellt die Beschriftungen auf Englisch um und gibt je Schild die Ecken (Weltkoordinaten) zurück."""
+    quads = []
+    for o, txt, maxw, quad in EN:
+        o.data.body = txt
+        o.scale = (1, 1, 1)
+        if maxw:
+            fit_text(o, maxw)
+        bpy.context.view_layer.update()
+        loc, rot, _ = o.matrix_world.decompose()
+        M = Matrix.LocRotScale(loc, rot, None)
+        q = tuple(tuple(round(c, 4) for c in M @ p) for p in quad)
+        if q not in quads:
+            quads.append(q)
+    return quads
 
 
 class grp:
@@ -255,10 +287,13 @@ def placed(M, fn, *a, **k):
 
 
 def fit_text(o, maxw):
-    """Staucht eine Schrift waagrecht, bis sie in die Breite maxw passt."""
+    """Staucht eine Schrift waagrecht, bis sie in die Breite maxw passt. Gemessen wird in der Schriftebene, nicht in
+    Weltkoordinaten: sonst stimmt die Breite nicht mehr, sobald die Baugruppe gedreht ist."""
     bpy.context.view_layer.update()
-    lo, hi = bbox([o])
-    w = hi[0] - lo[0]
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    xs = [v.co.x for v in e.to_mesh().vertices]
+    e.to_mesh_clear()
+    w = (max(xs) - min(xs)) * o.scale[0] if xs else 0
     if w > maxw:
         o.scale = (o.scale[0] * maxw / w, 1, 1)
     return o
@@ -1020,8 +1055,8 @@ def starter(id, x, z, y, label):
             box(x - .03, x + .03, y - .012, y, z + sz * (h / 2 + .012) - .016, z + sz * (h / 2 + .012) + .016, blk, .004, name='starter_lug')
         hx = x - .04
         wt = m_white()
-        text3d('TILL', hx + .05, yl - .0003, z + .093, .0135, wt, .0004, name='starter_mark')
-        text3d('FRÅN', hx + .05, yl - .0003, z - .093, .0135, wt, .0004, name='starter_mark')
+        for txt, dz in (('TILL', .093), ('FRÅN', -.093)):
+            sv(text3d(txt, hx + .05, yl - .0003, z + dz, .0135, wt, .0004, name='starter_mark'), hx + .015, hx + .085, yl - .0003, z + dz - .012, z + dz + .012)
         # Messingbogen hinter dem Hebel
         tubes([[(hx + .07 * math.cos(math.radians(a)), yl - .003, z + .07 * math.sin(math.radians(a))) for a in range(-48, 49, 8)]], .003, m_brass(.3), 'starter_arc', nurbs=False)
         for k, ang in ((0, -30), (1, 30)):
@@ -1030,7 +1065,7 @@ def starter(id, x, z, y, label):
         # Schild über dem Kasten
         zl = z + h / 2 + .05
         box(x - .104, x + .104, y - .004, y, zl - .018, zl + .018, m_enamel(), .0015, name='starter_plate')
-        fit_text(text3d(label, x, y - .0045, zl, .0235, wt, .0005, name='starter_label'), .192)
+        fit_text(sv(text3d(label, x, y - .0045, zl, .0235, wt, .0005, name='starter_label'), x - .104, x + .104, y - .0045, zl - .018, zl + .018, .192), .192)
     INFO[id] = dict(kind='switch', n=2, box=bbox(GROUPS[id]))
 
 
@@ -1065,7 +1100,7 @@ def gauge(id, x, z, y, label, R=.08):
         lz([(.011, 0), (.011, -.02), (.017, -.022), (.017, -.04), (.011, -.042), (.011, -.06)], br, x, y - .02, z - R + .004, 12, name='gauge_stem')
         zl = z - R - .078
         box(x - .085, x + .085, y - .004, y, zl - .015, zl + .015, m_enamel(), .0015, name='gauge_plate')
-        fit_text(text3d(label, x, y - .0045, zl, .0185, m_white(), .0005, name='gauge_label'), .155)
+        fit_text(sv(text3d(label, x, y - .0045, zl, .0185, m_white(), .0005, name='gauge_label'), x - .085, x + .085, y - .0045, zl - .015, zl + .015, .155), .155)
     piv = (x, yd - .008, z)
     L = R * .7
     tip = lambda a: (x + L * math.cos(math.radians(a)), yd - .008, z + L * math.sin(math.radians(a)))
@@ -1214,7 +1249,7 @@ def rheostat(x, y, label, level_id=None):
     # Schild
     zl = 1.72
     box(x - .45, x + .05, y - .024, y - .018, zl - .07, zl + .07, m_enamel(), .003, name='rheo_plate')
-    fit_text(text3d(label, x - .2, y - .0255, zl, .08, m_white(), .001, name='rheo_label'), .44)
+    fit_text(sv(text3d(label, x - .2, y - .0255, zl, .08, m_white(), .001, name='rheo_label'), x - .45, x + .05, y - .0255, zl - .07, zl + .07, .44), .44)
     if level_id:
         level_scale(level_id, x - .24, y - .018, .5)
 
@@ -1403,7 +1438,7 @@ def cage():
     # Warnschild
     box(-2.15, -1.45, y0 - .03, y0 - .022, 1.86, 2.28, m_plain('signyellow', (.85, .62, .03), 0, .45), .003, name='sign')
     for txt, z, s in (('LIVSFARLIG', 2.19, .1), ('LEDNING', 2.06, .075), ('VIDRÖR EJ', 1.94, .075)):
-        text3d(txt, -1.8, y0 - .031, z, s, m_ink(), .0006, name='sign_text')
+        sv(text3d(txt, -1.8, y0 - .031, z, s, m_ink(), .0006, name='sign_text'), -2.15, -1.45, y0 - .031, 1.86, 2.28, .64)
     # Gestell
     blk, cu = m_enamel(), m_copper(.45)
     fr = []
@@ -1497,6 +1532,7 @@ def build(samples=256):
     lib.reset(samples)
     GROUPS.clear()
     INFO.clear()
+    EN.clear()
     S = lib.S
     hall_room()
     machine()

@@ -4,20 +4,24 @@
 Aufruf:  python build/pack.py [Ansicht ...]
 Aus dem 8K-Master je Ansicht entstehen in docs/img/:
   <ansicht>.webp              Grundbild in 4K (antenne_k.webp: kleine Vorschau)
+  <ansicht>_m.webp            Grundbild in 1920 px: das lädt der Browser zuerst
+  <ansicht>_en<i>.webp        Schild i in englischer Fassung, in voller Auflösung
   <ansicht>_z<i>.webp         16 Kacheln des 8K-Bildes zum Hineinzoomen
   <ansicht>_<id>_<k>.webp     Bedienelement id im Zustand k, freigestellt mit weichem Rand
+  <ansicht>_<id>_<k>_e.webp   englische Schilder im Zustand k, wo das Zustandsbild sie berührt (Lichtschein einer Lampe)
   <ansicht>_<id>_g.webp       Spiegelung im Glas eines Instruments (wird über den Zeiger gelegt)
 und docs/geo.js mit der Lage aller Elemente im 4K-Bild sowie docs/tags.json für den Server."""
-import os, sys, json, glob, math
+import os, sys, json, glob, math, io, base64
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 Image.MAX_IMAGE_PIXELS = None
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, 'build')
 import spec
 
 DST = 'docs/img/'
-DW = 3840                                      # Breite des Bildes, das der Browser zuerst lädt
+DW = 3840                                      # Breite des scharfen Bildes für große und hochauflösende Anzeigen
+MW_ = 1920                                     # Breite des Bildes, das der Browser zuerst lädt
 ORDER = ['wand', 'motor', 'regler', 'sender', 'halle', 'antenne']
 
 
@@ -61,6 +65,32 @@ def sc(v, f):
     return round(v / f, 2)
 
 
+def sprite(c, d0, x, y, f, W, H, g, mask=None):
+    """Zustandsbild: nur was sich gegen den Grundzustand d0 ändert, mit weicher Deckmaske. Gibt (Bild, Rahmen im Anzeigeraster) zurück.
+    Mit mask (Deckung der englischen Schilder im Ausschnitt) bleibt nur der Teil auf den Schildern, in voller Auflösung des
+    Masters wie die Schilder selbst; W, H, g und der Rahmen gehören dann zum Master."""
+    diff = np.abs(c.astype(np.int16) - d0).max(axis=2)
+    m = Image.fromarray(((diff > 5) * 255).astype(np.uint8))
+    m = m.filter(ImageFilter.MaxFilter(2 * int(3 * f) + 1)).filter(ImageFilter.GaussianBlur(2.2 * f))
+    al = np.clip(np.asarray(m).astype(np.float32) * 1.6, 0, 255)
+    edge = int(2 * f)                            # Rand des Ausschnitts immer durchsichtig
+    al[:edge], al[-edge:], al[:, :edge], al[:, -edge:] = 0, 0, 0, 0
+    if mask is not None:
+        a2, x2, y2 = np.dstack([c, np.minimum(al, mask).astype(np.uint8)]), x, y
+        if (a2[..., 3] > 40).sum() < 12:        # berührt kein Schild
+            return None
+    else:
+        rgba, x2, y2 = aligned(np.dstack([c, al.astype(np.uint8)]), x, y, f)
+        a2 = np.asarray(down(Image.fromarray(rgba, 'RGBA'), f))
+    ys, xs = np.nonzero(a2[..., 3] > 2)
+    if not len(xs):
+        return None
+    bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    cut = a2[by0:by1, bx0:bx1].copy()
+    cut[..., :3] = finish(cut[..., :3], x2 + bx0, y2 + by0, W, H, g)
+    return Image.fromarray(cut, 'RGBA'), [int(x2 + bx0), int(y2 + by0), int(bx1 - bx0), int(by1 - by0)]
+
+
 def view(v, geo_all):
     src = f'out/{v}/'
     G = json.load(open(src + 'geo.json'))
@@ -71,9 +101,15 @@ def view(v, geo_all):
     base = Image.fromarray(load(src + 'base.png'))
     bd = finish(np.asarray(down(base, f)), 0, 0, W, H, g_d)
     Image.fromarray(bd).save(f'{DST}{v}.webp', quality=86, method=6)
+    mw = min(MW_, W)                            # kleines Bild für den schnellen Start und eine winzige Vorschau, die in geo.js steckt
+    small = Image.fromarray(bd).resize((mw, round(mw * H / W)), Image.LANCZOS)
+    small.save(f'{DST}{v}_m.webp', quality=80, method=6)
+    buf = io.BytesIO()
+    small.resize((32, 18), Image.LANCZOS).save(buf, 'WEBP', quality=45, method=6)
+    lq = 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
     if v == 'antenne':                          # kleines Bild für die Vorschau in der Schaltwarte und für Linkvorschauen
         Image.fromarray(bd).resize((1280, round(1280 * H / W)), Image.LANCZOS).save(f'{DST}{v}_k.webp', quality=84, method=6)
-    tiles = 0
+    tiles, g_m = 0, g_d
     if f > 1:                                   # Zoom-Kacheln aus dem Master
         g_m = grain(MH, MW, 11, 2.0)
         bm = finish(np.asarray(base), 0, 0, MW, MH, g_m)
@@ -81,7 +117,22 @@ def view(v, geo_all):
         for j in range(4):
             for i in range(4):
                 Image.fromarray(bm[j * th:(j + 1) * th, i * tw:(i + 1) * tw]).save(f'{DST}{v}_z{j * 4 + i}.webp', quality=84, method=6)
-        del bm, g_m
+        del bm
+    en, enal = [], np.zeros((MH, MW), np.uint8)  # enal: Deckung der englischen Schilder im Master
+    if os.path.exists(src + 'en.json'):         # englische Schilder: in voller Auflösung, damit sie beim Zoomen lesbar sind
+        for i, e in enumerate(json.load(open(src + 'en.json'))):
+            x, y = e['rect'][:2]
+            c = load(src + f'en_{i}.png')
+            h, w = c.shape[:2]
+            if (np.abs(c.astype(np.int16) - np.asarray(base.crop((x, y, x + w, y + h)))).max(axis=2) > 24).mean() < .004:
+                continue                        # im Bild verdeckt oder unverändert: kein Ausschnitt nötig
+            m = Image.new('L', (w * 4, h * 4), 0)
+            ImageDraw.Draw(m).polygon([((px - x) * 4, (py - y) * 4) for px, py in e['quad']], fill=255)
+            al = np.asarray(m.resize((w, h), Image.LANCZOS).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.8))).copy()
+            al[0], al[-1], al[:, 0], al[:, -1] = 0, 0, 0, 0
+            Image.fromarray(np.dstack([finish(c, x, y, MW, MH, g_m), al]), 'RGBA').save(f'{DST}{v}_en{len(en)}.webp', quality=90, method=6, exact=False)
+            en.append(sc([x, y, w, h], f))
+            enal[y:y + h, x:x + w] = np.maximum(enal[y:y + h, x:x + w], al)
     items = {}
     for id, e in G['items'].items():
         o = dict(kind=e['kind'], hit=sc(e['hit'], f))
@@ -104,33 +155,26 @@ def view(v, geo_all):
             d0 = load(src + f'{id}_{e["d"]}.png').astype(np.int16)
             o['s'] = {}
             for k in range(e['n']):
-                if k == e['d']:
-                    continue
-                c = load(src + f'{id}_{k}.png')
-                diff = np.abs(c.astype(np.int16) - d0).max(axis=2)
-                m = Image.fromarray(((diff > 5) * 255).astype(np.uint8))
-                m = m.filter(ImageFilter.MaxFilter(2 * int(3 * f) + 1)).filter(ImageFilter.GaussianBlur(2.2 * f))
-                al = np.asarray(m).astype(np.float32)
-                al = np.clip(al * 1.6, 0, 255)
-                edge = int(2 * f)                # Rand des Ausschnitts immer durchsichtig
-                al[:edge], al[-edge:], al[:, :edge], al[:, -edge:] = 0, 0, 0, 0
-                rgba = np.dstack([c, al.astype(np.uint8)])
-                rgba, x2, y2 = aligned(rgba, x, y, f)
-                im = down(Image.fromarray(rgba, 'RGBA'), f)
-                a2 = np.asarray(im)
-                ys, xs = np.nonzero(a2[..., 3] > 2)
-                if not len(xs):
-                    continue
-                bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-                cut = a2[by0:by1, bx0:bx1].copy()
-                cut[..., :3] = finish(cut[..., :3], x2 + bx0, y2 + by0, W, H, g_d)
-                Image.fromarray(cut, 'RGBA').save(f'{DST}{v}_{id}_{k}.webp', quality=88, method=6, exact=False)
-                o['s'][k] = [int(x2 + bx0), int(y2 + by0), int(bx1 - bx0), int(by1 - by0)]
+                r = k != e['d'] and sprite(load(src + f'{id}_{k}.png'), d0, x, y, f, W, H, g_d)
+                if r:
+                    r[0].save(f'{DST}{v}_{id}_{k}.webp', quality=88, method=6, exact=False)
+                    o['s'][k] = r[1]
+            if os.path.exists(src + f'en_{id}_{e["d"]}.png'):   # wo ein Zustandsbild ein englisches Schild berührt: das Schild in diesem Zustand
+                d0 = load(src + f'en_{id}_{e["d"]}.png').astype(np.int16)
+                mk = np.zeros(d0.shape[:2], np.uint8)            # der Ausschnitt kann am Rand einen Bildpunkt breiter sein als sein Rahmen
+                part = enal[y:y + mk.shape[0], x:x + mk.shape[1]]
+                mk[:part.shape[0], :part.shape[1]] = part
+                for k in o['s']:
+                    r = sprite(load(src + f'en_{id}_{k}.png'), d0, x, y, f, MW, MH, g_m, mk)
+                    if r:
+                        r[0].save(f'{DST}{v}_{id}_{k}_e.webp', quality=90, method=6, exact=False)
+                        o.setdefault('se', {})[k] = sc(r[1], f)
         items[id] = o
-    geo_all[v] = dict(w=W, h=H, tiles=tiles, items=items)
+    del g_m, enal
+    geo_all[v] = dict(w=W, h=H, m=mw, lq=lq, tiles=tiles, items=items, **(dict(en=en) if en else {}))
     if 'P' in G:                                # Kamera und Weltpunkte der Außenansicht, Bildpunkte auf die Anzeigegröße umgerechnet
         geo_all[v].update(P=[[c / f for c in G['P'][0]], [c / f for c in G['P'][1]], G['P'][2]], world=G['world'])
-    print(v, f'{W}x{H}', len(items), 'Elemente', 'mit Zoom' if tiles else '')
+    print(v, f'{W}x{H}', len(items), 'Elemente', 'mit Zoom' if tiles else '', f'{len(en)} englische Schilder' if en else '')
 
 
 if __name__ == '__main__':

@@ -4,6 +4,7 @@
 Aufruf zur Kontrolle:  python build/wall.py <Ansicht> <Samples> <Prozent> [Belichtung] [Zeiger]
 Ansichten: motor, regler, sender (Ausschnitte, Kamera senkrecht zur Tafel) und wand (Übersicht, schräg)."""
 import os, sys
+import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lib
 from lib import *
@@ -15,9 +16,21 @@ TEST = dict(ul=2300, il1=62, il2=60, uaux=440, im=78, u125=125, u250=250, i250=3
             ia2=58, ia=60, ife=6, imag=22, um=2000)
 
 
+def english():
+    """Stellt alle Schilder mit englischer Fassung um und gibt ihre Ecken zurück (render.py rendert je Schild einen Ausschnitt)."""
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.node_tree else ()):
+            if n.type == 'TEX_IMAGE' and n.image:
+                e = parts.TEX + os.path.basename(bpy.path.abspath(n.image.filepath))[:-4] + '_en.png'
+                if os.path.exists(e):
+                    n.image = bpy.data.images.load(e, check_existing=True)
+    return [q for _, q in parts.LABELS]
+
+
 def build(view='sender', needles=False, samples=192):
     S = reset(samples)
     parts.INFO.clear()
+    parts.LABELS.clear()
     parts.RND.seed(1924)
     random.seed(1924)
     # Saal: reicht hinter der Tafel weiter, dort stehen die Maschinen

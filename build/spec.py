@@ -211,6 +211,38 @@ for x, z in ((5.60, .62), (5.80, .70), (5.70, .44), (5.92, .50)):
 # oben auf der Tafel
 C('f', 'led', 5.10, ZT, None)
 
+# Englische Fassung der schwedischen Schilder: gleiche Schildgröße, die Schrift wird eingepasst (tex.py).
+# Der Browser legt sie auf Wunsch über das schwedische Original. Was in beiden Sprachen gleich lautet, steht in SAME.
+EN = {
+    ('LINJE', 'STRÖM FAS 1'): ('LINE', 'CURRENT PHASE 1'), ('LINJE', 'STRÖM FAS 2'): ('LINE', 'CURRENT PHASE 2'),
+    ('HJÄLPKRAFT', '440 VOLT'): ('AUXILIARY', 'POWER', '440 VOLT'), ('HUVUDMOTOR', 'STRÖM'): ('MAIN MOTOR', 'CURRENT'),
+    ('250 VOLT', 'STRÖM'): ('250 VOLT', 'CURRENT'), ('500 VOLT', 'STRÖM'): ('500 VOLT', 'CURRENT'),
+    ('REGULATOR', 'LIKSTRÖM'): ('REGULATOR', 'DIRECT', 'CURRENT'),
+    ('HUVUDRELÄ', '500 VOLT', 'LIKRIKTARSTRÖM'): ('MAIN RELAY', '500 VOLT', 'RECTIFIER CURRENT'),
+    ('HUVUDRELÄ', '500 VOLT', 'LIKSTRÖM'): ('MAIN RELAY', '500 VOLT', 'DIRECT', 'CURRENT'),
+    ('HUVUDMOTOR', 'VARVANTAL'): ('MAIN MOTOR', 'SPEED'),
+    ('GENERATOR', '1 OCH 2', '500 VOLT', 'FÄLTSTRÖM'): ('GENERATOR', '1 AND 2', '500 VOLT', 'FIELD', 'CURRENT'),
+    ('ANTENNSTRÖM', 'RESERV', 'INSTRUMENT'): ('ANTENNA CURRENT', 'SPARE', 'INSTRUMENT'), ('ANTENNSTRÖM',): ('ANTENNA CURRENT',),
+    ('FÄLTSTRÖM', 'HÖGFREKVENS-', 'GENERATOR'): ('FIELD CURRENT', 'HIGH-FREQUENCY', 'GENERATOR'),
+    ('HÖGFREKVENS-', 'FÖRSTÄRKARE', 'LIKSTRÖM'): ('HIGH-FREQUENCY', 'AMPLIFIER', 'DIRECT CURRENT'),
+    ('HUVUDMOTOR', 'SPÄNNING'): ('MAIN MOTOR', 'VOLTAGE'), ('VOLTMETER', 'OMKOPPLARE'): ('VOLTMETER', 'SWITCH'),
+    ('ÖVERSTRÖMS-', 'RELÄ'): ('OVERCURRENT', 'RELAY'), ('NÖDSTOPP',): ('EMERGENCY', 'STOP'), ('RELÄPROV',): ('RELAY TEST',),
+    ('LARMKLOCKA',): ('ALARM BELL',), ('HUVUD-', 'BRYTARE'): ('MAIN', 'SWITCH'), ('HUVUDMOTOR',): ('MAIN MOTOR',),
+    ('OMFORMARE',): ('CONVERTER',), ('PUMPAR', '440 VOLT'): ('PUMPS', '440 VOLT'), ('AMPERE-', 'METER'): ('AMMETER',),
+    ('FÄLTREGULATOR', '500 VOLT'): ('FIELD RHEOSTAT', '500 VOLT'), ('FÄLTREGULATOR', '250 VOLT'): ('FIELD RHEOSTAT', '250 VOLT'),
+    ('UTJÄMNARE',): ('EQUALISER',), ('AUTOMATISK', 'REGLERING'): ('AUTOMATIC', 'REGULATION'),
+    ('FREKVENS', 'FININSTÄLLNING'): ('FREQUENCY', 'FINE ADJUSTMENT'), ('RESERV',): ('SPARE',),
+    ('LINJE 1',): ('LINE 1',), ('LINJE 2',): ('LINE 2',), ('LINJE 3',): ('LINE 3',),
+    ('OLJETRYCK',): ('OIL PRESSURE',), ('KYLVATTEN',): ('COOLING WATER',), ('CIRKULATION',): ('CIRCULATION',), ('FLÄKT',): ('BLOWER',),
+    ('LIKSTRÖM',): ('DIRECT', 'CURRENT'), ('FÄLT',): ('FIELD',), ('ANTENN',): ('ANTENNA',), ('FÄLT', '250 VOLT'): ('FIELD', '250 VOLT'),
+    ('START-', 'MOTSTÅND'): ('STARTING', 'RHEOSTAT'), ('KOMPENSERINGS-', 'MOTSTÅND'): ('COMPENSATION', 'RHEOSTAT'),
+    ('ANTENNSTRÖM', 'OMKOPPLARE'): ('ANTENNA CURRENT', 'SWITCH'), ('NYCKEL',): ('KEY',), ('RELÄER',): ('RELAYS',),
+    ('TECKEN',): ('SIGNAL',), ('AUTOMAT',): ('AUTOMATIC',),
+}
+SAME = {('125 VOLT',), ('250 VOLT',), ('500 VOLT',), ('VOLTMETER',), ('SHUNT',), ('REGULATOR',), ('VARIOMETER',)}
+SIGN = ('ANVÄND LIVLINA OCH', 'BÄLTE VID GÅNG I STEGEN')          # rosa Warnzettel am Schreiberfeld
+SIGN_EN = ('USE LIFELINE AND BELT', 'WHEN ON THE LADDER')
+
 LAMPS = [c['id'] for c in controls if c['kind'] == 'lamp']
 SWITCHES = [c['id'] for c in controls if c['kind'] in ('lever', 'knife', 'toggle', 'redbox')]
 WHEELS = [c['id'] for c in controls if c['kind'] in ('wheel', 'dial')]

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0 – 2026-12-24
+
+- Demo: one button starts the station and sends a real SAQ telegram of 2026 (UN Day, 24 October) at 15 words per minute; the antenna page can send it too
+- Punched tape under the picture: the Morse characters run through the reading head of the sender, with the letters underneath
+- Meters are easier to read: matt ivory dials with bold black scales and larger figures; less glare on the glass
+- English plates: a button switches the plates in the picture from Swedish to English; Swedish, as on the real switchboard, stays the default
+- Faster start: the page shows a small image first and fetches the sharp one only when the screen needs it; switches and lamps load when they are first used. A desktop now transfers about 560 KB instead of 850 KB to open the control room, the antenna page 300 KB instead of 800 KB
+- Morse keyer knows `!` and the end-of-work sign
+
 ## 2.0.0 – 2026-12-24
 
 Rebuilt to be close to the real station.

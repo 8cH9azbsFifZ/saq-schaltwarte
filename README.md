@@ -25,13 +25,15 @@ The Alexander association keeps SAQ in working order. It normally transmits twic
 - Views: overview, three groups of panels, the machine hall, and a separate antenna page
 - Cold start in 18 steps that follow the real procedure, by hand or automatically, with the sound of the machine
 - Morse code from the tape loop, as text or with the key
+- Demo: one button starts the station and sends a real SAQ telegram of 2026, while the punched tape runs through the sender
 - Antenna page: the waves leave the six towers in the rhythm of the key, and a to-scale view follows them across the Atlantic
-- Works on desktop, tablet and phone
+- Plates in Swedish as on the real switchboard; one button turns them into English
+- Works on desktop, tablet and phone; starts with a small image and sharpens it when the screen needs it
 - Remote display: needles and lamps follow values sent through a small API
 - Every element says whether its function and value are documented or assumed
 - No cookies, no third-party servers, no build step for the page
 
-The plates on the panels are in Swedish. The “Names” button shows English names.
+The plates on the panels are in Swedish. “English plates” replaces them with English ones in the picture; the wording is our own translation. The “Names” button shows a short English name next to each element.
 
 ## Run it locally
 
@@ -67,6 +69,7 @@ Tests: `npm test` (needs Node.js and Python 3, no packages). Comments in the cod
 | Code (`server.py`, `build/`, `tests/`, `docs/*.html`, `docs/*.js`, `docs/stil.css`, generated data) | [GPL-3.0-or-later](LICENSE) |
 | Images (`docs/img/`, `doku/*.jpg`), explanations (`docs/texte.js`) and documentation | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
 | Typeface Sofia Sans (`docs/fonts/`) | [SIL OFL 1.1](docs/fonts/OFL.txt), © The Sofia Sans Project Authors |
+| Text of the SAQ telegram (`docs/telegramm.js`) | A quotation, not covered by the licences above. It belongs to World Heritage Grimeton and the Alexander association; see [doku/quellen.md](doku/quellen.md) |
 
 Attribution: “SAQ Grimeton Control Room, 8cH9azbsFifZ, CC BY-SA 4.0” with a link to this repository.
 
