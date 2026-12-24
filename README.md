@@ -1,10 +1,12 @@
 # SAQ Grimeton Control Room
 
-An interactive browser simulation of the control room of the VLF transmitter **SAQ Grimeton** (17.2 kHz) in Sweden, an Alexanderson alternator from 1924 that still works. Start the transmitter, tune it and key it. Click any instrument to learn what it shows, what it does and how it works.
+An interactive browser simulation of the control room of the VLF transmitter **SAQ Grimeton** (17.2 kHz) in Sweden, an Alexanderson alternator from 1924 that still works. Start the machine the way the operators do, tune it and key it, then watch the Morse characters leave the antenna. Click any instrument to learn what it shows, what it does and how it works.
 
 **[▶ Open the live demo](https://8ch9azbsfifz.github.io/saq-schaltwarte/)**
 
 [![Control panel with meters, handwheels and switches](doku/kontrolltafel.jpg)](https://8ch9azbsfifz.github.io/saq-schaltwarte/)
+
+[![The six antenna towers with the waves leaving them in the rhythm of the key](doku/antenne.jpg)](https://8ch9azbsfifz.github.io/saq-schaltwarte/antenna.html)
 
 > **Unofficial.** A private, non-commercial project. It is not an official offering of the Alexander association, the World Heritage Grimeton foundation or UNESCO, and is not endorsed by them. It shows no values from the station and cannot switch anything there.
 
@@ -19,14 +21,17 @@ The Alexander association keeps SAQ in working order. It normally transmits twic
 
 ## Features
 
-- Five views: control panel, converters, relay corridor, HF corridor and machine hall
-- Cold start in 13 steps, by hand or automatically
-- Morse code with the key or as text, with optional sound
-- Remote display: needles, lamps and relays follow values sent through a small API
+- Rendered in 8K from 3D models built after photographs of the station: switchboard, machine hall and antenna field. Zoom in until you can read the plates
+- Views: overview, three groups of panels, the machine hall, and a separate antenna page
+- Cold start in 18 steps that follow the real procedure, by hand or automatically, with the sound of the machine
+- Morse code from the tape loop, as text or with the key
+- Antenna page: the waves leave the six towers in the rhythm of the key, and a to-scale view follows them across the Atlantic
+- Works on desktop, tablet and phone
+- Remote display: needles and lamps follow values sent through a small API
 - Every element says whether its function and value are documented or assumed
 - No cookies, no third-party servers, no build step for the page
 
-The labels on the panels are in Swedish. The “English names” button shows a translation.
+The plates on the panels are in Swedish. The “Names” button shows English names.
 
 ## Run it locally
 
@@ -59,7 +64,7 @@ Tests: `npm test` (needs Node.js and Python 3, no packages). Comments in the cod
 
 | Part | Licence |
 |---|---|
-| Code (`server.py`, `build/`, `tests/`, `docs/index.html`, `docs/sim.js`, generated data) | [GPL-3.0-or-later](LICENSE) |
+| Code (`server.py`, `build/`, `tests/`, `docs/*.html`, `docs/*.js`, `docs/stil.css`, generated data) | [GPL-3.0-or-later](LICENSE) |
 | Images (`docs/img/`, `doku/*.jpg`), explanations (`docs/texte.js`) and documentation | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
 | Typeface Sofia Sans (`docs/fonts/`) | [SIL OFL 1.1](docs/fonts/OFL.txt), © The Sofia Sans Project Authors |
 

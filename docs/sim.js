@@ -1,38 +1,63 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Vereinfachtes Modell der Station. Liest S (Schalter, Handräder, Taste) und schreibt V (alle Messwerte).
-const START={sw_oil:0,sw_wat:0,sw_air:0,sw_a:0,sw_b:0,sw_500:0,sw_reg:0,sw_motor:0,sw_field:0,sw_send:0,sw_ant:0,sw_line:0,wexc:.3,w1:.15,w2:.2,wvar:.2};
-const LAUF={sw_oil:1,sw_wat:1,sw_air:1,sw_a:1,sw_b:0,sw_500:1,sw_reg:1,sw_motor:1,sw_field:1,sw_send:1,sw_ant:1,sw_line:0,wexc:.8,w1:.6,w2:.6,wvar:.5};
-const S={...LAUF},V={},M={a:0,b:0,n:0,reg:0,oil:0,wat:0,to:20,tw:11,u5:0};
-const NSYNC=2230,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=(x,z,dt,t)=>x+(z-x)*(1-Math.exp(-dt/t));
+// Modell der Station. Liest S (Schalter, Steller) und die Taster B, schreibt V (alle Messwerte).
+// Belegte Eckwerte (doku/quellen.md): 2300 V zweiphasig, Anlauf mit etwa 150 A bei 1200 bis 1300 V am Motor,
+// 75 bis 80 A bei etwa 600 U/min nach rund 3 Minuten, mit erregtem 500-V-Generator 2300 V, Sollwert etwa 2000 V,
+// 711,3 U/min am Motor = 2115 U/min am Generator = 17 200 Hz, Antennenstrom am Instrument 60 bis 65 A,
+// Auslauf etwa 9 Minuten. Alles andere ist so gewählt, dass diese Werte herauskommen.
+const START={sw_main:0,sw_wat:0,sw_circ:0,sw_oil:0,sw_motor:0,sw_dc:0,wexc:.15,w250:.8,w1:0,w2:.2,sw_field:0,wtrim:.5,sw_reg:0,sw_air:0,sw_ant:0,wvar:.32,sw_loop:0};
+const LAUF={sw_main:1,sw_wat:1,sw_circ:1,sw_oil:0,sw_motor:1,sw_dc:1,wexc:.8,w250:.8,w1:.55,w2:.55,sw_field:1,wtrim:.5,sw_reg:1,sw_air:1,sw_ant:1,wvar:.5,sw_loop:1};
+const S={...LAUF},V={},M={n:0,pw:0,pa:0,g:0,u5:0,u2:0,ife:0,reg:0,ia:0,mag:0,heat:0,trip:''};
+const NS=750,NSOLL=711.3,GEAR=2115/711.3,HZ=GEAR*488/60,FSOLL=17200;      // Synchrondrehzahl, Soll, Getriebe, Hz je U/min
+const J=2900,T0=2013,R1=.15,X=8.27,XM=75,WS=2*Math.PI*NS/60;                // Trägheit kg m², Leerlauf-Lastmoment Nm, Ersatzschaltbild
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ease=(x,z,dt,t)=>x+(z-x)*(1-Math.exp(-dt/t));
+const B={b1u:0,b1d:0,b2u:0,b2d:0,b3u:0,b3d:0};                               // gehaltene Taster
+const pmech=()=>26*Math.min(1,(M.n/560)**1.6);                               // eingebaute Ölpumpe an der Welle
 function motorSperre(){
-  if(M.oil<1.2)return'Switch on the oil pump first and wait for pressure.';
-  if(M.wat<1.5)return'Switch on the cooling water pump first and wait for pressure.';
-  if(S.w1>.35)return'Liquid rheostat 1 is too high. Set it below 35 % to start.';
+  if(!S.sw_main)return'Close the main switch first.';
+  if(M.pw<30)return'Cooling water pressure is below 30 psi. Start the cooling-water pump.';
+  if(!S.sw_circ)return'The circulation pumps of the liquid rheostats are off.';
+  if(Math.max(M.pa,pmech())<12)return'No oil pressure. Start the auxiliary oil pump.';
+  if(S.w1>.05)return'The start rheostat is not at the bottom. Lower the liquid level first.';
   return'';
 }
+function stopp(grund){S.sw_main=0;M.trip=grund||''}
 function step(dt,key){
-  M.a=ease(M.a,S.sw_a?1:0,dt,1.4);M.b=ease(M.b,S.sw_b?1:0,dt,1.4);
-  const g=Math.max(M.a,M.b),u=125*g,dc=2*u>180;
-  M.oil=ease(M.oil,S.sw_oil?2:0,dt,1.2);M.wat=ease(M.wat,S.sw_wat?3:0,dt,1);
-  if(S.sw_motor&&M.oil<.6)S.sw_motor=0;               // Schutz: kein Öl, kein Lauf
-  M.u5=ease(M.u5,S.sw_500&&dc?625*S.wexc*g:0,dt,.8);
-  const w=M.n/NSYNC,down=!!(key&&S.sw_send&&dc),field=S.sw_field?25*g:0;
-  const uhf=2000*(M.n/2115)*(field/25),det=(S.wvar-.5)*7+(M.n-2115)*488/60/90;
-  const res=1/Math.sqrt(1+det*det),emf=uhf/2000;
-  const ia=S.sw_ant&&uhf>20?(down?65*emf*res:dc?3.2*emf:65*emf*res):0;
-  const last=.55*(ia/65)**2,T=.25*w*w+last;
-  // Regler: gleicht nur feine Fehler aus
-  const on=S.sw_reg&&M.u5>400&&S.sw_motor,err=(2115-M.n)/2115;
-  M.reg=on&&M.n>1700?clamp(M.reg+err*dt*9,-.35,.35):ease(M.reg,0,dt,.4);
-  const G=(8.1*S.w1+(down?17.7*S.w2:0)+.05)*(1+(on?clamp(M.reg+err*14,-.45,.45):0));
-  const Tm=S.sw_motor?Math.min(1.35,G*(1-w)):0;
-  M.n=clamp(M.n+NSYNC*(Tm-T-(S.sw_motor?0:.02))*dt/3.2,0,2300);if(!S.sw_motor&&M.n<4)M.n=0;
-  const pm=Tm*180,um=S.sw_motor?2200*(1-.04*Math.min(1,Tm)):0,im=um?Math.hypot(pm*1000/(2*um)/.93,14):0;
-  M.to=ease(M.to,20+30*w,dt,45);M.tw=ease(M.tw,11+(S.sw_motor?17*Math.min(1,Tm):0),dt,40);
-  const ic=dc&&!down?30*g:0,ist=on?clamp(10+M.reg*18+err*120,1,19):0,line=S.sw_line?(key?30:-30):0;
-  Object.assign(V,{um,pm,im1:im,im2:im*.985,n:M.n,df:M.n*488/60-17200,ist,uhf,ia,ife:field,ic,u125a:u,u125b:u*.996,u250:u*1.996,
-    i250:g*(9+field+ic*1.4),u500:M.u5,i500:ist*1.35,poil:M.oil,pwat:M.wat,toil:M.to,twat:M.tw,iline:line,u125k:u,ihf:ia*.62,
-    lg_motor:!S.sw_motor&&!motorSperre()?1:0,lr_motor:S.sw_motor,l_oil:S.sw_oil,l_wat:S.sw_wat,l_air:S.sw_air,
-    rl:key?1:0,k1:down?1:0,k2:dc&&!down?1:0,c1:down?1:0,c2:down?1:0,c3:down?1:0,c4:down?1:0,key:key?1:0,...S});
+  const net=S.sw_main?1:0;
+  if(!net){S.sw_motor=0;S.sw_dc=0}                                            // Unterspannungsauslösung
+  for(const[k,up,dn]of[['w1','b1u','b1d'],['w2','b2u','b2d'],['wvar','b3u','b3d']])if(net)S[k]=clamp(S[k]+(B[up]-B[dn])*dt*(k==='wvar'?.04:.06),0,1);
+  // Hilfsbetriebe
+  M.pw=ease(M.pw,net&&S.sw_wat?36:0,dt,2.5);M.pa=ease(M.pa,net&&S.sw_oil?22:0,dt,1.5);
+  const poil=Math.max(M.pa,pmech());
+  if(S.sw_motor&&poil<6){S.sw_motor=0;M.trip='Main motor tripped: no oil pressure.'}
+  // Gleichstrom-Umformer 125/250 V und 500 V
+  M.g=ease(M.g,net&&S.sw_dc?1:0,dt,S.sw_dc?3.5:6);
+  M.u2=ease(M.u2,312.5*S.w250*M.g,dt,.6);M.u5=ease(M.u5,625*S.wexc*M.g,dt,.9);
+  // Drehzahlregler: Gleichstrom durch die Drosseln (Transduktoren) vor dem Motor
+  const f=M.n*HZ,soll=FSOLL+(S.wtrim-.5)*120,auto=!!(S.sw_reg&&M.u5>300&&S.sw_motor&&M.n>640);
+  M.reg=auto?clamp(M.reg-(f-soll)*.006*dt,-3,3):ease(M.reg,0,dt,1.5);
+  const ist=clamp(6.5*M.u5/500+(auto?M.reg-clamp((f-soll)*.03,-1.5,1.5):0),0,10);
+  const um=S.sw_motor?2300*(.54+.46*clamp(ist/9.3,0,1)):0;
+  // Hochfrequenzgenerator und Antenne
+  M.ife=ease(M.ife,S.sw_field?6*M.u2/250:0,dt,1.2);
+  const emf=(M.ife/6)*(M.n/NSOLL),relais=M.u5>300&&M.u2>150,down=!!(key&&relais);
+  const det=(S.wvar-.5)*14+(f-FSOLL)/260,res=1/Math.sqrt(1+det*det);
+  M.ia=ease(M.ia,S.sw_ant&&emf>.02?(down?65*emf*res:2.5*emf):0,dt,.012);     // Anstieg etwa 12 ms
+  M.mag=ease(M.mag,relais&&!down?22:relais?1.2:0,dt,.01);
+  // Antriebsmotor: Schleifringläufer, Läuferwiderstand über die Flüssigkeitsanlasser
+  const s=Math.max(.0005,1-M.n/NS),G=.326+.34*S.w1+(down?.40*S.w2:0),r2=1/G,z=Math.hypot(R1+r2/s,X);
+  const i2=um/z,Tm=2*i2*i2*r2/s/WS,w=M.n*2*Math.PI/60;
+  const pAnt=80e3*(M.ia/65)**2,pEl=15e3*emf*emf+(S.sw_ant&&emf>.02?(down?20e3:25e3)*emf*emf:0)+pAnt;
+  const Tl=T0*(.07+.93*(M.n/NSOLL)**2)*(M.n>.5?1:0)+(w>1?pEl/Math.max(w,20):0);
+  M.n=clamp(M.n+(Tm-Tl)/J*dt*30/Math.PI,0,NS);if(!S.sw_motor&&M.n<1.5)M.n=0;
+  const im=um?Math.hypot(i2*(R1+r2/s)/z,i2*X/z+um/XM):0;
+  // Wärme der Tastrelais ohne Gebläse
+  M.heat=clamp(M.heat+dt*((down?1:0)*(S.sw_air?0:.05)-(S.sw_air?.1:.01)),0,1);
+  const il=im+9*M.g+(net?2+(S.sw_wat?4:0)+(S.sw_circ?3:0)+(S.sw_oil?2:0)+(S.sw_air?3:0):0);
+  const bell=net&&(M.pw<30||poil<12)?1:0;
+  Object.assign(V,{ul:net?2300-il*.35:0,il1:il,il2:il*.985,uaux:net?440:0,im,um,u125:125*M.g*(.6+.5*S.w250),u250:M.u2,i250:M.ife+M.mag*.45+(M.u2>50?2:0),
+    u500:M.u5,i500:ist+(relais?1.7:0),ist,ikr:relais?.62*M.u5/500:0,ikd:relais?(down?1.12:.08)*M.u5/500:0,nmot:M.n,ifg:3*S.wexc*M.g,
+    ia:M.ia,ia2:M.ia*.97,ife:M.ife,imag:M.mag,f,df:f-FSOLL,ngen:M.n*GEAR,poil,pwat:M.pw,tank1:S.w1,tank2:S.w2,pmot:Tm*w/1000,pant:pAnt/1000,
+    l_oil:pmech()>=15?1:0,l_wat:M.pw>=30?1:0,l_circ:net&&S.sw_circ?1:0,l_air:net&&S.sw_air?1:0,l_dc:M.u2>200&&M.u5>300?1:0,l_field:M.ife>3?1:0,l_ant:S.sw_ant&&relais?1:0,
+    l_key:down?1:0,l_reg:auto&&Math.abs(f-soll)<15?1:0,bell,key:key?1:0,down:down?1:0,heat:M.heat,rot1:M.n,rot2:M.n*GEAR,...B,...S});
 }
-if(typeof module!=='undefined')module.exports={S,V,M,START,LAUF,step,motorSperre};
+if(typeof module!=='undefined')module.exports={S,V,M,B,START,LAUF,step,motorSperre,stopp,NSOLL,GEAR,HZ,FSOLL};

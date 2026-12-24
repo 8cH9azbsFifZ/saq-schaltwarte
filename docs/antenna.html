@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SAQ Grimeton · The antenna</title>
+<meta name="description" content="The antenna of the VLF transmitter SAQ Grimeton: six towers, 1.9 km of wire, and how Morse characters leave it as waves 17.4 km long and cross the Atlantic.">
+<meta name="theme-color" content="#0b0a09">
+<meta property="og:title" content="SAQ Grimeton · The antenna"><meta property="og:type" content="website"><meta property="og:image" content="https://8ch9azbsfifz.github.io/saq-schaltwarte/img/antenne_k.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%230b0a09%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2712%27 fill=%27none%27 stroke=%27%23c8703a%27 stroke-width=%273%27/%3E%3Cpath d=%27M16 17 23 8%27 stroke=%27%23f3ead0%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="stil.css">
+<style>
+.kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px max(16px,2.5vw) 12px;max-width:1560px;margin:auto}
+.schild{padding:8px 30px 7px}.schild h1{font-size:clamp(22px,3vw,34px);letter-spacing:.09em;text-transform:uppercase}.schild p{font:600 13px/1.2 var(--h);letter-spacing:.16em;text-transform:uppercase}
+.kopf .seg{display:flex;gap:1px;margin-left:auto}.seg .b{border-radius:0}.seg .b:first-child{border-radius:5px 0 0 5px}.seg .b:last-child{border-radius:0 5px 5px 0}
+.rahmen{background:#000;position:relative;--sw:min(100%,calc(max(380px,100svh - 290px)*1.77778))}.stage{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:#050404}.stage::-webkit-scrollbar{display:none}
+.sheet{position:relative;margin:auto;width:var(--sw);aspect-ratio:16/9;overflow:hidden;user-select:none;-webkit-user-select:none}.sheet[hidden]{display:none}
+.sheet img,.sheet canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hit{position:absolute;padding:0;border:0;background:none;border-radius:9px;transform:translate(-50%,-50%);min-width:30px;min-height:30px}
+.hit:hover{box-shadow:0 0 0 1.5px #f3b38599}.hit.sel{box-shadow:0 0 0 2px var(--kupfer-h),0 0 18px #f3b38555}
+.masz{position:absolute;left:calc((100% - var(--sw))/2 + 10px);top:10px;max-width:min(calc(var(--sw) - 20px),620px);font:600 13px/1.35 var(--h);letter-spacing:.06em;text-transform:uppercase;background:#000b;color:var(--elfen2);padding:7px 11px;border-radius:3px;box-shadow:0 0 0 1px var(--kupfer-d);pointer-events:none}#mzB{top:auto;bottom:10px}
+.leiste{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px max(16px,2.5vw);max-width:1560px;margin:auto}
+#taste{flex:none;width:84px;height:84px;border-radius:50%;border:0;background:radial-gradient(circle at 38% 30%,#6a625b,#1a1816 58%,#050505);color:var(--elfen);font:700 16px var(--h);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 0 4px #0b0a09,0 0 0 7px #b9602f,0 0 0 8px #000,0 7px 0 5px #050505;touch-action:none;user-select:none;-webkit-user-select:none}
+#taste.an{transform:translateY(4px);box-shadow:0 0 0 4px #0b0a09,0 0 0 7px #f3b385,0 0 0 8px #000,0 3px 0 5px #050505,0 0 26px #ff5a3c66}
+.leiste input[type=text]{min-height:44px;border:0;border-radius:3px;background:linear-gradient(180deg,#f3ead0,#d8cba6);color:var(--tinte);padding:0 12px;flex:1 1 240px;font-weight:600;box-shadow:inset 0 2px 4px #0005,0 0 0 2px #000}
+#lauf{flex:1 1 100%;font:700 22px/1.3 var(--h);letter-spacing:.14em;min-height:1.4em;color:var(--led);text-shadow:0 0 12px #ff3a1e88;white-space:pre;overflow:hidden}
+#info{flex:1 1 100%;font-weight:600}
+.u{padding:clamp(20px,3vw,40px) max(14px,2.5vw) clamp(26px,4vw,52px);max-width:1520px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,30px)}.u .voll{grid-column:1/-1}.u p{max-width:76ch}.u p+p{margin-top:10px}
+.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:16px}.zahlen div{padding:10px 12px 8px;background:linear-gradient(180deg,#f3ead0,#d8cba6);color:var(--tinte);border-radius:2px;box-shadow:inset 0 1px 0 #fffb,0 0 0 3px #0a0908,0 0 0 4px #4a443d}
+.zahlen b{display:block;font:700 28px/1 var(--h)}.zahlen span{font:600 13px/1.2 var(--h);letter-spacing:.08em;text-transform:uppercase}
+.txt h3{font:700 14px var(--h);letter-spacing:.14em;text-transform:uppercase;color:var(--kupfer-h);margin:10px 0 2px}.fuss{margin-top:8px;font-size:14px;color:var(--matt)}.klein{font-size:15px;color:var(--elfen2)}
+@media(max-width:760px){.rahmen{--sw:100%}.sheet{width:auto;height:min(56svh,120vw);margin:0}#shB{width:100%;aspect-ratio:auto}.lang{display:none}.kopf{padding:10px 12px 8px;gap:8px 10px}.kopf>a.b{min-height:38px;padding:0 10px;margin-left:auto;font-size:15px}.kopf .seg{margin-left:0;width:100%}.seg .b{flex:1;min-height:38px;padding:0 8px}.schild{padding:5px 22px 4px}.schild h1{font-size:19px;letter-spacing:.06em}.schild p{font-size:10.5px;letter-spacing:.1em}.leiste{padding:10px 12px}.u{grid-template-columns:minmax(0,1fr)}.masz{font-size:11px;left:8px;top:8px;max-width:calc(100% - 16px)}#mzB{bottom:8px}}
+</style></head><body>
+<header class="kopf"><div class="messing schild"><h1>The antenna</h1><p>SAQ Grimeton · 17.2 kHz<span class="lang"> · six towers</span></p></div>
+<a class="b" href="index.html" style="display:inline-flex;align-items:center;text-decoration:none">← Control room</a>
+<div class="seg" role="group" aria-label="View"><button class="b" id="mA" aria-pressed="true">At the antenna</button><button class="b" id="mB" aria-pressed="false">Across the Atlantic</button></div></header>
+<div class="schiene"></div>
+<div class="rahmen"><div class="stage" id="stage">
+<div class="sheet" id="shA"><img id="bild" alt="Rendering of the six antenna towers of Grimeton at sunrise" src="img/antenne.webp"><canvas id="cA"></canvas></div>
+<div class="sheet" id="shB" hidden><canvas id="cB"></canvas></div>
+</div><p class="masz" id="mzA">Not to scale: waves slowed 200,000 times and shortened so that dots and dashes show</p><p class="masz" id="mzB" hidden></p></div>
+<div class="kabel"></div>
+<div class="leiste"><button id="taste">Key</button><button class="b" id="loop" aria-pressed="true">Tape loop</button><input type="text" id="msg" maxlength="200" aria-label="Text to send in Morse code" value="CQ CQ CQ DE SAQ SAQ SAQ ="><button class="b p" id="send">Send message</button>
+<button class="b" id="zl" hidden>Slow motion ×50</button><button class="b" id="dim" aria-pressed="true">Dimensions</button><button class="b" id="ton" aria-pressed="false">Sound</button>
+<p id="lauf" aria-live="off"></p><p id="info" role="status">The tape loop is running. Hold the key to send yourself.</p></div>
+<div class="schiene"></div>
+<main class="u">
+<section class="feld" data-f="A"><h2 id="dT">How a wire sends a wave</h2><div class="txt"><p id="dZ">The antenna is a huge capacitor. The bronze wires on top of the towers are one plate, the ground is the other. The alternator pushes charge up into the wires and pulls it back, 17,200 times a second.</p>
+<h3 id="hM">What you see</h3><p id="dM">While the key is down, current surges up and down the six down-leads, and the electric field between the top wires and the ground swings with it. Each swing detaches from the antenna and runs off across the land as a wave. Key up, and the last wave leaves: dots are short trains of waves, dashes long ones.</p>
+<h3 id="hF">Why six towers</h3><p id="dF">Tap a tower, a wire or the coil in the picture to read about it.</p><p class="fuss" id="dQ"></p></div></section>
+<section class="feld" data-f="B"><h2>The real numbers</h2><p>The picture has to cheat, because nothing about this wave fits human scale.</p>
+<div class="zahlen"><div><b>17.4 km</b><span>one wavelength</span></div><div><b>1.9 km</b><span>first to last tower</span></div><div><b>127 m</b><span>height of a tower</span></div><div><b>24,000 km</b><span>length of one dot</span></div><div><b>20 ms</b><span>to Long Island</span></div><div><b>6,024 km</b><span>Grimeton to Riverhead</span></div></div>
+<p style="margin-top:16px">With its sloping ends the antenna is 2.2 km long: about an eighth of a wavelength, and less than a hundredth of one high. Such a short antenna radiates poorly, which is why it needs a 200 kW machine, six tuned down-leads and a carefully built ground system to radiate at all. The wires in the picture are drawn many times thicker than the real 7.5 mm rope, otherwise you would not see them.</p></section>
+<section class="feld voll" data-f="C"><h2>Across the Atlantic</h2><p>Waves this long do not shoot off into space. They are trapped between the conducting sea and the lowest layer of the ionosphere, 70 to 90 km up, and follow the curve of the Earth like sound in a speaking tube. That is why a transmitter in Sweden could work New York day and night in 1924, and why SAQ is still heard around the world.</p>
+<p>The second view is to scale along the path: at the speed of light the front of a dot reaches Long Island after 20 thousandths of a second, while the operator’s key is still down. One dot is four times as long as the whole way to America.</p><p class="klein">The receiving station of Radio Central stood at Riverhead on Long Island. Height in the drawing is exaggerated twelve times; the strength of the signal along the path is not to scale.</p></section>
+<section class="feld voll klein" data-f="D"><h2 style="font-size:24px">About this page</h2><p style="max-width:88ch">Part of the unofficial <a href="index.html">SAQ Grimeton control room</a> simulation. The picture is a computer rendering, not a photograph. Towers, wires, down-leads and coils follow the documented dimensions; the landscape, the buildings and the light are a free reconstruction. The waves are an illustration of the principle, not a field calculation.</p>
+<p style="max-width:88ch">Code: GPL-3.0-or-later. Images and texts: CC BY-SA 4.0. No cookies, nothing loaded from third-party servers. <a href="https://github.com/8cH9azbsFifZ/saq-schaltwarte">Source code and documentation</a></p></section>
+</main>
+<script src="texte.js"></script><script src="geo.js"></script><script src="morse.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const G=GEO.views.antenne,C=299792.458,DIST=6024,RE=6371;
+let modus=G?'A':'B',taste=0,masz=true,slow=50,sel='',dp=1;
+const sag=t=>{$('info').textContent=t};
+
+/* Tasten: eigene Schleife oder die Schaltwarte im anderen Fenster */
+const band=Geber(),tel=Geber();band.start(SCHLEIFE,true);
+let ext={t:-1e9,down:0,txt:''};
+if('BroadcastChannel'in window)new BroadcastChannel('saq').onmessage=e=>{const d=e.data||{};ext={t:performance.now(),down:d.ia>8?1:0,txt:d.txt||''}};
+const folgt=()=>performance.now()-ext.t<1600&&!taste&&!tel.aktiv()&&modus==='A';
+const tk=$('taste');function halten(t,ein,aus){let h=false;const dn=()=>{if(!h){h=true;ein()}},up=()=>{if(h){h=false;aus()}};
+  t.addEventListener('pointerdown',e=>{try{t.setPointerCapture(e.pointerId)}catch{}dn()});for(const n of['pointerup','pointercancel','blur'])t.addEventListener(n,up);
+  t.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();dn()}});t.addEventListener('keyup',up);t.oncontextmenu=e=>e.preventDefault()}
+halten(tk,()=>{taste=1;tk.classList.add('an')},()=>{taste=0;tk.classList.remove('an')});
+$('send').onclick=()=>{tel.start($('msg').value,false);sag('Sending your message.')};
+$('loop').onclick=e=>{const a=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',a);a?band.start(SCHLEIFE,true):band.stop()};
+$('dim').onclick=e=>{masz=!masz;e.currentTarget.setAttribute('aria-pressed',masz)};
+$('zl').onclick=()=>{slow={20:50,50:200,200:20}[slow];$('zl').textContent='Slow motion ×'+slow;hist.length=0;zeitB=0};
+let ac=null,gain=null;$('ton').onclick=e=>{const b=e.currentTarget;if(!ac){ac=new AudioContext();const o=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;o.frequency.value=700;o.connect(gain).connect(ac.destination);o.start()}const a=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',a);a?ac.resume():ac.suspend()};
+
+/* Verlauf der Tastung: Abschnitte [a, b] in Sekunden der jeweiligen Zeitachse */
+const hist=[];let unten=0,zeitA=0,zeitB=0;
+function merke(t,d){if(d&&!unten)hist.push({a:t,b:null});if(!d&&unten&&hist.length)hist[hist.length-1].b=t;unten=d}
+
+/* Ansicht A: Zeichnen in die gerenderte Szene */
+const cA=$('cA'),xA=cA.getContext('2d'),cB=$('cB'),xB=cB.getContext('2d');
+let W=1,H=1,P=null,Wd=null,sc=1;
+if(G){W=G.w;H=G.h;P=G.P;Wd=G.world}
+const NAH=4,wz=p=>P[2][0]*p[0]+P[2][1]*p[1]+P[2][2]*p[2]+P[2][3];
+const pj=p=>{const w=wz(p);return[(P[0][0]*p[0]+P[0][1]*p[1]+P[0][2]*p[2]+P[0][3])/w*sc,(P[1][0]*p[0]+P[1][1]*p[1]+P[1][2]*p[2]+P[1][3])/w*sc,w]};
+const pr=(x,y,z)=>wz([x,y,z])<NAH?null:pj([x,y,z]);
+const zw=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];
+/* Linienzug an der Ebene dicht vor der Kamera kappen: Teilstücke aus Bildpunkten [x, y, Tiefe in m] */
+function stuecke(pts,zu){const out=[],n=pts.length,m=zu?n:n-1;let cur=null;
+  for(let i=0;i<m;i++){const a=pts[i],b=pts[(i+1)%n],wa=wz(a),wb=wz(b);if(wa<NAH&&wb<NAH){cur=null;continue}
+    if(wa<NAH)cur=null;if(!cur){cur=[pj(wa<NAH?zw(a,b,(NAH-wa)/(wb-wa)):a)];out.push(cur)}
+    cur.push(pj(wb<NAH?zw(a,b,(NAH-wa)/(wb-wa)):b));if(wb<NAH)cur=null}
+  return out}
+function vieleck(pts){const out=[],n=pts.length;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n],wa=wz(a),wb=wz(b);if(wa>=NAH)out.push(pj(a));if((wa>=NAH)!==(wb>=NAH))out.push(pj(zw(a,b,(NAH-wa)/(wb-wa))))}return out}
+function zug(x,pts){x.beginPath();for(const st of stuecke(pts,false)){x.moveTo(st[0][0],st[0][1]);for(let i=1;i<st.length;i++)x.lineTo(st[i][0],st[i][1])}}
+const VW=1500,RMAX=5200,DT=.025,WREF=G?Wd.towers.map(t=>wz(t.base)).filter(w=>w>NAH).sort((a,b)=>a-b)[Math.floor(Wd.towers.length/2)]||800:800;          // sichtbare Wellengeschwindigkeit m/s, Reichweite m, Abstand der Wellenkämme s
+function oval(r,z=0,n=72){const a=Wd.towers[0].base,b=Wd.towers[Wd.towers.length-1].base,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,pts=[];
+  for(let i=0;i<n;i++){const th=2*Math.PI*i/n,c=Math.cos(th),s=Math.sin(th),e=c>0?b:a;pts.push([e[0]+r*(c*ux-s*uy),e[1]+r*(c*uy+s*ux),z])}return pts}
+/* Ein Wellenkamm: in Stücken gezeichnet, ferne Stücke blasser und dünner, damit der Horizont nicht zuläuft */
+function kamm(x,r,z,rgb,al,lw){for(const st of stuecke(oval(r,z),true))for(let i=0;i<st.length-1;i+=6){const e=Math.min(st.length-1,i+6),w=(st[i][2]+st[e][2])/2,f=Math.max(0,Math.min(1,(3.4*WREF-w)/(2.4*WREF)))**1.6,a=al*f;if(a<.012)continue;
+  x.beginPath();x.moveTo(st[i][0],st[i][1]);for(let j=i+1;j<=e;j++)x.lineTo(st[j][0],st[j][1]);x.strokeStyle=`rgba(${rgb},${a.toFixed(3)})`;x.lineWidth=lw*Math.max(.6,Math.min(2,1.1*WREF/w));x.stroke()}}
+function text(x,s,p,dy=0){if(!p)return;x.font=`700 ${Math.round(dp*Math.max(12,Math.min(16,cA.width/dp/85)))}px "Sofia Sans Condensed",sans-serif`;x.textAlign='center';x.lineWidth=3*dp;x.strokeStyle='#000c';x.strokeText(s,p[0],p[1]+dy);x.fillStyle='#f3ead0';x.fillText(s,p[0],p[1]+dy)}
+function malA(t,env){
+  const x=xA;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cA.width,cA.height);if(!G)return;
+  const ph=t*2*Math.PI*2.2,lw=Math.max(1,cA.width/1400);
+  x.globalCompositeOperation='lighter';x.lineJoin='round';x.lineCap='butt';
+  // Wellenzüge: je Tastabschnitt ein Band am Boden und darin die Wellenkämme als aufrechte Wand
+  for(const h of hist){const ro=VW*(t-h.a),ri=h.b===null?0:VW*(t-h.b);if(ri>RMAX)continue;
+    if(ro>30){x.beginPath();for(const r of[Math.min(ro,RMAX),Math.max(ri,1)]){const v=vieleck(oval(r,0,64));if(v.length<3)continue;x.moveTo(v[0][0],v[0][1]);for(let i=1;i<v.length;i++)x.lineTo(v[i][0],v[i][1]);x.closePath()}x.fillStyle='rgba(255,130,50,.085)';x.fill('evenodd')}
+    const n0=Math.ceil(h.a/DT),n1=Math.floor((h.b===null?t:h.b)/DT);
+    for(let n=n0;n<=n1;n++){const r=VW*(t-n*DT);if(r<8||r>RMAX)continue;const f=Math.max(0,1-r/RMAX),al=.85*f**1.4+.08,rgb=n%2?'255,214,160':'255,150,80';
+      kamm(x,r,0,rgb,al,lw*(n%2?1.4:2.4))}}
+  // Leiter: Strom in Speiseleitung, Dachdrähten und Niederführungen
+  x.lineCap='round';
+  if(env>.02){const a=env*(.45+.4*Math.abs(Math.sin(ph)));x.shadowColor='rgba(255,140,60,.9)';x.shadowBlur=14*lw;
+    x.strokeStyle=`rgba(255,170,95,${(a*.8).toFixed(3)})`;x.lineWidth=lw*1.4;for(const w of Wd.wires){zug(x,w);x.stroke()}for(const f of Wd.fans||[])for(const w of f){zug(x,w);x.stroke()}if(Wd.feed){zug(x,Wd.feed);x.stroke()}
+    x.strokeStyle=`rgba(255,205,140,${a.toFixed(3)})`;x.lineWidth=lw*2.6;for(const d of Wd.down){zug(x,d);x.stroke()}
+    // Stromschwingung: heller Punkt läuft die Niederführungen auf und ab
+    for(const d of Wd.down){const u=(.5+.46*Math.sin(ph))*(d.length-1),i=Math.min(d.length-2,Math.floor(u)),p=pr(...zw(d[i],d[i+1],u-i));if(p){x.beginPath();x.arc(p[0],p[1],lw*Math.max(2.2,Math.min(7,1800/p[2])),0,7);x.fillStyle=`rgba(255,235,190,${env.toFixed(2)})`;x.fill()}}
+    x.shadowBlur=0;
+    // elektrisches Feld zwischen Dachdrähten und Boden, Richtung wechselt
+    const q=Math.cos(ph),col=q>0?'255,190,120':'140,190,255';x.strokeStyle=`rgba(${col},${(env*Math.abs(q)*.55).toFixed(3)})`;x.lineWidth=1.3*lw;x.setLineDash([6*lw,7*lw]);x.lineDashOffset=-t*40*Math.sign(q)*lw;
+    const m=Wd.wires[Math.floor(Wd.wires.length/2)],sch=Math.max(1,Math.round(m.length/40));for(let i=sch;i<m.length;i+=sch){const a=pr(m[i][0],m[i][1],m[i][2]),b=pr(m[i][0],m[i][1],0);if(a&&b){x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}}x.setLineDash([])}
+  x.globalCompositeOperation='source-over';
+  if(masz){const T=Wd.towers,a=T[0],b=T[1],z=T[T.length-1];x.strokeStyle='#f3ead0cc';x.lineWidth=lw;
+    const lin=(p,q)=>{const A=pr(...p),B=pr(...q);if(A&&B){x.strokeStyle='#f3ead0dd';x.lineWidth=1.4*lw;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();return[(A[0]+B[0])/2,(A[1]+B[1])/2]}};
+    const sy=Wd.camera&&Wd.camera.loc[1]<a.base[1]?-1:1,o=[a.base[0]+30,a.base[1]+sy*30,0];text(x,'127 m',lin(o,[o[0],o[1],a.top[2]]),0);text(x,'46 m',lin(a.arm[0],a.arm[1]),-8*lw);
+    text(x,'380 m',lin([a.base[0],a.base[1]+sy*45,0],[b.base[0],b.base[1]+sy*45,0]),-6*lw);text(x,'1.9 km to the last tower',pr(z.top[0],z.top[1],z.top[2]+40),0)}}
+
+/* Ansicht B: maßstäblicher Schnitt Grimeton – Long Island, Zeit gedehnt */
+const EX=8,HI=80;
+function malB(t){
+  const x=xB,w=cB.width,h=cB.height,cw=w/dp,u=dp*Math.max(.8,Math.min(1.15,cw/1100));x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#04060c');g.addColorStop(.55,'#0a0c14');g.addColorStop(1,'#100b08');x.fillStyle=g;x.fillRect(0,0,w,h);
+  const al=DIST/RE,chord=2*RE*Math.sin(al/2),k=w*.8/chord,cx=w/2,yS=h*.54,cy=yS+RE*Math.cos(al/2)*k;
+  const pt=(s,hk)=>{const th=-al/2+s/RE,r=(RE+hk*EX)*k;return[cx+r*Math.sin(th),cy-r*Math.cos(th)]};
+  const bogen=(h0,s0,s1,n=90)=>{for(let i=0;i<=n;i++){const p=pt(s0+(s1-s0)*i/n,h0);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}},rueck=(h0,s0,s1,n=90)=>{for(let i=n;i>=0;i--){const p=pt(s0+(s1-s0)*i/n,h0);x.lineTo(p[0],p[1])}};
+  const S0=-DIST*.14,S1=DIST*1.14,f=(c,fett)=>{x.font=`${fett||600} ${Math.round(14*u)}px "Sofia Sans Condensed",sans-serif`;x.fillStyle=c};
+  x.fillStyle='#fff';for(let i=0;i<110;i++){x.globalAlpha=.12+(i%5)*.09;x.fillRect((i*7919%1000)/1000*w,(i*104729%1000)/1000*h*.5,dp,dp)}x.globalAlpha=1;
+  // Ionosphäre: leitende Schicht, an der die Welle geführt wird
+  x.beginPath();bogen(HI,S0,S1);rueck(HI+34,S0,S1);x.closePath();const io=x.createLinearGradient(0,pt(DIST/2,HI+34)[1],0,pt(DIST/2,HI)[1]);io.addColorStop(0,'rgba(120,140,255,0)');io.addColorStop(1,'rgba(140,150,255,.5)');x.fillStyle=io;x.fill();
+  x.beginPath();bogen(0,S0,S1);rueck(HI,S0,S1);x.closePath();x.fillStyle='rgba(110,130,200,.06)';x.fill();
+  x.beginPath();bogen(HI,S0,S1);x.strokeStyle='rgba(175,185,255,.7)';x.lineWidth=1.2*u;x.stroke();
+  // Erde: Meer, an beiden Enden Land
+  x.beginPath();bogen(0,S0,S1);x.lineTo(w,h);x.lineTo(0,h);x.closePath();const e=x.createLinearGradient(0,pt(DIST/2,0)[1],0,h);e.addColorStop(0,'#1b3b46');e.addColorStop(.3,'#0b181e');e.addColorStop(1,'#040607');x.fillStyle=e;x.fill();
+  x.lineWidth=5*u;x.lineCap='butt';for(const[s0,s1]of[[S0,DIST*.035],[DIST*.955,S1]]){x.beginPath();bogen(-5*u/k/EX/2,s0,s1,16);x.strokeStyle='#5d4526';x.stroke()}
+  x.beginPath();bogen(0,S0,S1);x.strokeStyle='rgba(120,190,205,.55)';x.lineWidth=1.2*u;x.stroke();
+  // Welle im Hohlleiter zwischen Meer und Ionosphäre; die Schattierung wandert mit, sie zeigt nur die Bewegung
+  x.globalCompositeOperation='lighter';let dort=0,front=null;
+  for(const q of hist){const sf=Math.min(S1,C*(t-q.a)),a=q.b===null?0:Math.max(0,C*(t-q.b));if(a>=S1||sf<=a)continue;
+    const n=Math.max(2,Math.ceil((sf-a)/DIST*70));for(let i=0;i<n;i++){const s0=a+(sf-a)*i/n,s1=a+(sf-a)*(i+1)/n+2/k,sm=(s0+s1)/2,d=Math.exp(-Math.max(0,sm)/DIST*.5),sh=.5+.5*Math.sin((sm-C*(t-q.a))/700*2*Math.PI);
+      x.beginPath();bogen(0,s0,s1,2);rueck(HI,s0,s1,2);x.closePath();x.fillStyle=`rgba(255,${Math.round(125+70*sh)},${Math.round(55+45*sh)},${(d*(.36+.3*sh)).toFixed(3)})`;x.fill()}
+    if(sf<S1){x.beginPath();const p0=pt(sf,0),p1=pt(sf,HI);x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.strokeStyle='rgba(255,235,200,.9)';x.lineWidth=2*u;x.stroke();if(sf<=DIST)front=[sf,(t-q.a)*1000]}
+    if(sf>=DIST&&a<=DIST)dort=1}
+  x.globalCompositeOperation='source-over';
+  // Stationen
+  const A=pt(0,0),B=pt(DIST,0),m=22*u;x.strokeStyle='#f0b184';x.lineWidth=1.6*u;x.beginPath();
+  for(const dx of[-9,-3,3,9]){x.moveTo(A[0]+dx*u,A[1]);x.lineTo(A[0]+dx*u,A[1]-m)}x.moveTo(A[0]-13*u,A[1]-m);x.lineTo(A[0]+13*u,A[1]-m);x.stroke();
+  x.beginPath();x.moveTo(B[0],B[1]);x.lineTo(B[0],B[1]-m*.7);x.strokeStyle='#cdc09c';x.stroke();x.beginPath();x.arc(B[0],B[1]-m*.7-5*u,5.5*u,0,7);x.fillStyle=dort?'#ffb070':'#3a2318';x.shadowColor='#ff7a3c';x.shadowBlur=dort?24*u:0;x.fill();x.shadowBlur=0;
+  x.textAlign='left';f('#f3ead0',700);x.fillText('GRIMETON',A[0]-14*u,A[1]+24*u);f('#cdc09c');x.fillText(unten?'key down':'key up',A[0]-14*u,A[1]+41*u);
+  x.textAlign='right';f('#f3ead0',700);x.fillText('LONG ISLAND',B[0]+14*u,B[1]+24*u);f(dort?'#ffb070':'#cdc09c');x.fillText(dort?'signal':'silence',B[0]+14*u,B[1]+41*u);
+  x.textAlign='center';f('#aab6ff');const I=pt(DIST/2,HI+34);x.fillText('IONOSPHERE · 70 TO 90 KM UP',I[0],I[1]-8*u);f('#8fc3d0');const O=pt(DIST/2,0);x.fillText('NORTH ATLANTIC · 6,024 KM',O[0],O[1]+24*u);
+  if(front){const p=pt(front[0],HI);f('#fff1d8',700);x.fillText(front[1].toFixed(1)+' ms',Math.max(40*u,Math.min(w-40*u,p[0])),p[1]-8*u)}
+  // Zeitstreifen: gesendet und empfangen
+  const hh=Math.max(10*u,h*.036),y0=h*.72,x0=w*.08,x1=w*.92,span=.6;f('#cdc09c');x.textAlign='left';
+  for(const[row,del,name,col]of[[0,0,'SENT','#f3ead0'],[1,DIST/C,'RECEIVED 20 MS LATER','#ffb070']]){const yy=y0+row*(hh+24*u);f('#cdc09c');x.fillText(name,x0,yy-6*u);x.fillStyle='#ffffff12';x.fillRect(x0,yy,x1-x0,hh);x.fillStyle=col;
+    for(const q of hist){const a=(t-(q.a+del))/span,b=q.b===null?0:(t-(q.b+del))/span;if(b>1||a<0)continue;const xa=x1-(x1-x0)*Math.min(1,a),xb=x1-(x1-x0)*Math.max(0,b);x.fillRect(xa,yy,Math.max(1,xb-xa),hh)}}
+  const s=`Path to scale · time slowed ${slow}× · height ×${EX} · one dot = ${zahl(C*1.2/WPM)} km`;if($('mzB').textContent!==s)$('mzB').textContent=s}
+const zahl=v=>new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}).format(Math.round(v/1000)*1000);
+
+/* Größe, Auswahl, Takt */
+function mass(){dp=Math.min(2,devicePixelRatio||1);for(const[c,s]of[[cA,$('shA')],[cB,$('shB')]]){const r=s.getBoundingClientRect();if(!r.width)continue;const d=dp,w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}}sc=cA.width/W}
+new ResizeObserver(mass).observe($('stage'));
+function wahl(id){const t=TEXT[id];if(!t)return;for(const b of document.querySelectorAll('.hit'))b.classList.toggle('sel',b.dataset.id===id);sel=id;$('dT').textContent=t.t;$('dZ').textContent=t.z;$('hM').textContent='What it does';$('dM').textContent=t.m;$('hF').textContent='How it works';$('dF').textContent=t.f;$('dQ').textContent=t.q?'Backed by sources.':'Assumed.'}
+if(G)for(const[id,g]of Object.entries(G.items).sort((a,b)=>b[1].hit[2]*b[1].hit[3]-a[1].hit[2]*a[1].hit[3])){const b=document.createElement('button');b.className='hit';b.dataset.id=id;const[x,y,w,h]=g.hit;Object.assign(b.style,{left:(x+w/2)/W*100+'%',top:(y+h/2)/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});b.title=TEXT[id]?.t||id;b.setAttribute('aria-label',b.title);b.onclick=()=>wahl(id);$('shA').append(b)}
+function setModus(m){modus=m;$('shA').hidden=m!=='A';$('shB').hidden=m!=='B';$('mA').setAttribute('aria-pressed',m==='A');$('mB').setAttribute('aria-pressed',m==='B');$('zl').hidden=m!=='B';$('dim').hidden=m!=='A';$('mzA').hidden=m!=='A';$('mzB').hidden=m!=='B';hist.length=0;unten=0;mass();
+  const s0=$('stage');if(m==='A')s0.scrollLeft=(s0.scrollWidth-s0.clientWidth)*.35;sag(m==='A'?'The tape loop is running. Hold the key to send yourself.'+(s0.scrollWidth>s0.clientWidth+4?' Swipe the picture sideways.':''):'Slow motion: watch the front of each character cross the ocean. Tap the key for a short burst.');try{history.replaceState(null,'','#'+(m==='A'?'antenna':'atlantic'))}catch{}}
+$('mA').onclick=()=>G&&setModus('A');$('mB').onclick=()=>setModus('B');if(!G){$('mA').disabled=true}
+let t0=performance.now(),env=0,uhr=0;
+function takt(tn){const dt=Math.min(.1,(tn-t0)/1000);t0=tn;
+  const zf=modus==='B'?1/slow:1,k=folgt()?ext.down:(taste||(tel.aktiv()?tel.takt(dt*zf):band.takt(dt*zf)));
+  if(modus==='A'){zeitA+=dt;merke(zeitA,k);env+=(k-env)*Math.min(1,dt/.02);while(hist.length&&hist[0].b!==null&&VW*(zeitA-hist[0].b)>RMAX)hist.shift();malA(zeitA,env)}
+  else{zeitB+=dt*zf;merke(zeitB,k);while(hist.length&&hist[0].b!==null&&zeitB-hist[0].b>.75)hist.shift();malB(zeitB)}
+  if(gain)gain.gain.setTargetAtTime(k?.1:0,ac.currentTime,.006);
+  if((uhr+=dt)>.12){uhr=0;const s=folgt()?ext.txt:(tel.aktiv()?tel.text():band.text());if($('lauf').textContent!==s)$('lauf').textContent=s;if(folgt()&&!$('info').dataset.f){$('info').dataset.f=1;sag('Following the control room in the other window.')}}
+  requestAnimationFrame(takt)}
+setModus(location.hash==='#atlantic'||!G?'B':'A');requestAnimationFrame(takt);
+}
+</script></body></html>

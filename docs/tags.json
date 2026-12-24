@@ -1,78 +1,36 @@
 {
  "meters": [
   {
-   "id": "um",
+   "id": "ul",
    "min": 0,
-   "max": 3000,
-   "mark": 2200
+   "max": 3500,
+   "mark": 2300
   },
   {
-   "id": "pm",
+   "id": "il1",
    "min": 0,
-   "max": 500
+   "max": 300
   },
   {
-   "id": "im1",
+   "id": "il2",
+   "min": 0,
+   "max": 300
+  },
+  {
+   "id": "uaux",
+   "min": 0,
+   "max": 600,
+   "mark": 440
+  },
+  {
+   "id": "im",
+   "min": 0,
+   "max": 200
+  },
+  {
+   "id": "u125",
    "min": 0,
    "max": 150
-  },
-  {
-   "id": "im2",
-   "min": 0,
-   "max": 150
-  },
-  {
-   "id": "n",
-   "min": 0,
-   "max": 2500,
-   "mark": 2115
-  },
-  {
-   "id": "df",
-   "min": -100,
-   "max": 100,
-   "mark": 0
-  },
-  {
-   "id": "ist",
-   "min": 0,
-   "max": 20
-  },
-  {
-   "id": "uhf",
-   "min": 0,
-   "max": 3000,
-   "mark": 2000
-  },
-  {
-   "id": "ia",
-   "min": 0,
-   "max": 200,
-   "mark": 65,
-   "log": 10
-  },
-  {
-   "id": "ife",
-   "min": 0,
-   "max": 40
-  },
-  {
-   "id": "ic",
-   "min": 0,
-   "max": 50,
-   "mark": 30
-  },
-  {
-   "id": "u125a",
-   "min": 0,
-   "max": 150,
-   "mark": 125
-  },
-  {
-   "id": "u125b",
-   "min": 0,
-   "max": 150,
-   "mark": 125
   },
   {
    "id": "u250",
@@ -83,90 +41,120 @@
   {
    "id": "i250",
    "min": 0,
-   "max": 150
+   "max": 60
   },
   {
    "id": "u500",
    "min": 0,
-   "max": 600,
+   "max": 750,
    "mark": 500
   },
   {
    "id": "i500",
    "min": 0,
+   "max": 15
+  },
+  {
+   "id": "ist",
+   "min": 0,
+   "max": 10
+  },
+  {
+   "id": "ikr",
+   "min": 0,
+   "max": 1.5
+  },
+  {
+   "id": "ikd",
+   "min": 0,
+   "max": 1.5
+  },
+  {
+   "id": "nmot",
+   "min": 0,
+   "max": 1000,
+   "mark": 711
+  },
+  {
+   "id": "ifg",
+   "min": 0,
+   "max": 3.5
+  },
+  {
+   "id": "ia2",
+   "min": 0,
+   "max": 150
+  },
+  {
+   "id": "ia",
+   "min": 0,
+   "max": 150,
+   "mark": 60
+  },
+  {
+   "id": "ife",
+   "min": 0,
+   "max": 10
+  },
+  {
+   "id": "imag",
+   "min": 0,
    "max": 30
+  },
+  {
+   "id": "um",
+   "min": 0,
+   "max": 3500,
+   "mark": 2000
   },
   {
    "id": "poil",
    "min": 0,
-   "max": 4
+   "max": 60
   },
   {
    "id": "pwat",
    "min": 0,
-   "max": 6
-  },
-  {
-   "id": "toil",
-   "min": 0,
-   "max": 100
-  },
-  {
-   "id": "twat",
-   "min": 0,
-   "max": 100
-  },
-  {
-   "id": "iline",
-   "min": -50,
-   "max": 50
-  },
-  {
-   "id": "u125k",
-   "min": 0,
-   "max": 150,
-   "mark": 125
-  },
-  {
-   "id": "ihf",
-   "min": 0,
-   "max": 150,
-   "mark": 100
+   "max": 60
   }
  ],
  "switches": [
-  "sw_motor",
-  "sw_field",
-  "sw_send",
-  "sw_a",
-  "sw_b",
-  "sw_500",
-  "sw_reg",
-  "sw_oil",
-  "sw_wat",
   "sw_air",
-  "sw_line",
-  "sw_ant"
+  "sw_ant",
+  "sw_circ",
+  "sw_dc",
+  "sw_field",
+  "sw_loop",
+  "sw_main",
+  "sw_motor",
+  "sw_oil",
+  "sw_reg",
+  "sw_wat"
  ],
  "wheels": [
-  "w1",
-  "w2",
   "wexc",
-  "wvar"
+  "w250",
+  "wtrim"
  ],
  "extra": [
+  "bell",
+  "down",
+  "f",
   "key",
-  "k1",
-  "k2",
-  "c1",
-  "c2",
-  "c3",
-  "c4",
-  "rl",
-  "lg_motor",
-  "lr_motor",
+  "l_air",
+  "l_ant",
+  "l_circ",
+  "l_dc",
+  "l_field",
+  "l_key",
   "l_oil",
+  "l_reg",
   "l_wat",
-  "l_air"
+  "ngen",
+  "tank1",
+  "tank2",
+  "w1",
+  "w2",
+  "wvar"
  ]
 }

@@ -1,214 +1,330 @@
 <!DOCTYPE html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SAQ Grimeton Control Room</title>
-<meta name="description" content="Unofficial simulation of the control room of the VLF transmitter SAQ Grimeton (17.2 kHz): control panel, converters, relay corridor, HF corridor and machine hall, with an explanation of every element.">
+<meta name="description" content="Unofficial simulation of the control room of the VLF transmitter SAQ Grimeton (17.2 kHz): the 1924 switchboard, the machine hall and the antenna, rendered in 8K, with the real start-up procedure and an explanation of every element.">
+<meta name="theme-color" content="#0b0a09">
 <meta property="og:title" content="SAQ Grimeton Control Room"><meta property="og:type" content="website">
-<meta property="og:description" content="Unofficial simulation of the 1924 Alexanderson transmitter: start it up, key it, understand it."><meta property="og:url" content="https://8ch9azbsfifz.github.io/saq-schaltwarte/"><meta property="og:image" content="https://8ch9azbsfifz.github.io/saq-schaltwarte/img/tafel.webp">
-<link rel="stylesheet" href="fonts/fonts.css">
+<meta property="og:description" content="Unofficial simulation of the 1924 Alexanderson transmitter: start it up, key it, understand it."><meta property="og:url" content="https://8ch9azbsfifz.github.io/saq-schaltwarte/"><meta property="og:image" content="https://8ch9azbsfifz.github.io/saq-schaltwarte/img/wand.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%230b0a09%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2712%27 fill=%27none%27 stroke=%27%23c8703a%27 stroke-width=%273%27/%3E%3Cpath d=%27M16 17 23 8%27 stroke=%27%23f3ead0%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="stil.css">
 <style>
-:root{color-scheme:light;--putz:#c9cdc3;--hell:#efe9d8;--ink:#17201d;--gruen:#17332e;--gruen2:#21453e;--rot:#b3201a;--msg:#d9b566;--h:"Sofia Sans Condensed","Arial Narrow",sans-serif}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
-body{margin:0;background:var(--gruen);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--h);font-weight:700;line-height:1.05;margin:0}p{margin:0}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--rot)}
-.b{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:var(--hell);font-weight:600;box-shadow:0 1px 0 #0006}.b:hover{background:#fff}.b.p{background:var(--rot);color:#fff}.b.p:hover{background:#8f1612}
-.b[aria-pressed=true]{background:var(--gruen);color:#fff}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Kopf: Messingschild, Frequenzzähler, Datenquelle */
+.kopf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px max(16px,2.5vw) 12px;max-width:1560px;margin:auto}
+.schild{padding:8px 30px 7px}.schild h1{font-size:clamp(24px,3vw,34px);letter-spacing:.09em;text-transform:uppercase}.schild p{font:600 13px/1.2 var(--h);letter-spacing:.16em;text-transform:uppercase}
+.zaehler{display:flex;align-items:flex-end;gap:6px;padding:6px 10px 5px;background:#050303;border-radius:4px;box-shadow:inset 0 2px 6px #000,0 0 0 1px #3a342e,0 0 0 4px #14110f,0 0 0 5px var(--kupfer-d)}
+.zaehler svg{display:block;height:30px;width:auto}.zaehler span{font:700 14px/1 var(--h);color:var(--led);opacity:.8;letter-spacing:.08em}
+.inoff{font:600 14px var(--h);letter-spacing:.12em;text-transform:uppercase;color:var(--matt)}
+.seg{display:flex;margin-left:auto;gap:1px}.seg .b{border-radius:0}.seg .b:first-child{border-radius:5px 0 0 5px}.seg .b:last-child{border-radius:0 5px 5px 0}
+/* Reiter als Schilder */
+nav{display:flex;gap:10px;overflow-x:auto;padding:14px max(16px,2.5vw) 12px;max-width:1560px;margin:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav .platte{flex:none;min-height:40px;padding:0 16px;border:0;font-size:16px;display:flex;align-items:center;text-decoration:none;cursor:pointer;opacity:.82}
+nav .platte:hover{opacity:1}nav .platte[aria-selected=true]{opacity:1;background:var(--ms);box-shadow:inset 0 1px 0 #fff8,inset 0 -1px 0 #0004,0 0 0 3px #0a0908,0 0 0 4px var(--kupfer),0 0 16px #c8733f66}
+/* Bühne: Bild mit Zoom und Verschieben */
+.haupt{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "l" "d"}.rahmen{grid-area:b}.leiste{grid-area:l}.dock{grid-area:d}
+.rahmen{background:#000;box-shadow:inset 0 0 60px #000;display:flex;align-items:center}
+.stage{position:relative;overflow:hidden;margin:auto;width:min(100%,calc(max(400px,100svh - 258px)*1.77778));aspect-ratio:16/9;background:#060505;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.zu{touch-action:none}.stage.zieht{cursor:grabbing}
+.sheet{position:absolute;left:0;top:0;transform-origin:0 0}.sheet[hidden]{display:none}
+.sheet img{position:absolute;pointer-events:none;-webkit-user-drag:none;max-width:none}.sheet>img{left:0;top:0;width:100%;height:100%}
+.sheet .kach img{width:25.02%;height:25.02%}.sheet .kach img:not([src]){visibility:hidden}.sheet .s{opacity:0}.sheet .s.on{opacity:1}.sheet .ov{mix-blend-mode:screen;mix-blend-mode:plus-lighter}
+.sheet svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.hit{position:absolute;padding:0;border:0;background:none;border-radius:9px;transform:translate(-50%,-50%);min-width:20px;min-height:20px;-webkit-tap-highlight-color:transparent}
+.hit::before{content:"";position:absolute;inset:-7px}.hit.w,.hit.h{touch-action:none}.hit.w{cursor:grab;border-radius:50%}
+.hit:hover{box-shadow:0 0 0 1.5px #f3b38599}.hit.sel{box-shadow:0 0 0 2px var(--kupfer-h),0 0 18px #f3b38555}
+.hit.ziel{box-shadow:0 0 0 3px var(--kupfer-h),0 0 0 6px #000,0 0 0 8px var(--elfen);animation:z .9s infinite alternate}@keyframes z{to{box-shadow:0 0 0 5px var(--kupfer-h),0 0 0 9px #000,0 0 0 12px var(--elfen)}}
+.hit span{display:none;position:absolute;left:50%;top:100%;transform:translate(-50%,3px);width:max-content;max-width:190px;white-space:normal;text-align:center;pointer-events:none;z-index:2;font-size:12px;padding:2px 7px 1px}
+.namen .hit span,.sheet.wand .hit span{display:block}.sheet.wand .hit span{top:auto;bottom:8%;font-size:14px}.sheet.wand .hit.oben span{bottom:auto;top:6%}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;z-index:3}.zoom .b{min-height:40px;width:42px;padding:0;font:700 22px/1 var(--h)}
+.tipp{position:absolute;left:10px;bottom:10px;z-index:3;font:600 13px var(--h);letter-spacing:.08em;text-transform:uppercase;background:#000b;color:var(--elfen2);padding:6px 10px;border-radius:3px;box-shadow:0 0 0 1px var(--kupfer-d);pointer-events:none;transition:opacity .6s}.tipp.weg{opacity:0}
+@media(max-width:760px){.stage{width:100%;aspect-ratio:auto;height:min(60svh,135vw)}.kopf{gap:8px 12px;padding:10px 12px 8px}.seg{margin-left:0;width:100%}.seg .b{flex:1;min-height:36px}.inoff{display:none}.schild{padding:5px 24px 4px}.schild h1{font-size:20px}.schild p{font-size:10.5px;letter-spacing:.1em}.zaehler{margin-left:auto;padding:5px 7px 4px}.zaehler svg{height:22px}nav{padding:10px 12px 9px}nav .platte{min-height:36px;font-size:15px;padding:0 12px}.leiste{padding:10px 12px}.leiste .b{flex:1 1 auto;padding:0 10px}}
+/* Leiste und Dock */
+.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px max(16px,2.5vw);max-width:1560px;margin:auto}#info{flex:1 1 280px;font-weight:600;color:var(--elfen)}
+.dock{position:sticky;bottom:0;z-index:5;background:linear-gradient(180deg,#1c1916,#0e0d0c);box-shadow:0 -1px 0 #000,0 -8px 24px #000c;padding:0 0 max(12px,env(safe-area-inset-bottom))}
+.dock>div:last-child{max-width:1520px;margin:auto;padding:12px max(16px,2.5vw) 0}
+.dk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.dk h2{font-size:26px}#dS:empty{display:none}
+.dk output{font:700 28px/1 var(--h);font-variant-numeric:tabular-nums;color:var(--tinte);background:linear-gradient(180deg,#f3ead0,#d8cba6);padding:6px 14px 4px;border-radius:3px;min-width:5.2em;text-align:right;box-shadow:inset 0 2px 4px #0005,0 0 0 2px var(--messing-d),0 0 0 3px #000}.dk output:empty{display:none}
+#ctl{display:flex;align-items:center;gap:10px}#ctl input{width:min(280px,46vw);height:44px;accent-color:var(--kupfer)}
+#mehr{display:none;margin-left:auto}
+.txt{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px 32px;margin-top:10px}.txt h3{font:700 14px var(--h);letter-spacing:.14em;text-transform:uppercase;color:var(--kupfer-h);margin-bottom:2px}.txt p{line-height:1.42}
+.fuss{margin-top:8px;font-size:14px;color:var(--matt)}.fuss b{color:var(--elfen)}
+@media(max-width:1099px){#mehr{display:block}.dock:not(.auf) .lang{display:none}.dock.auf{max-height:74svh;overflow:auto}.txt{grid-template-columns:1fr}.dk{display:grid;grid-template-columns:minmax(0,1fr) auto}.dk h2{font-size:21px}.dk output{font-size:22px;min-width:0}#dS{display:none}#ctl:empty{display:none}#ctl{grid-column:1/-1}#ctl .b{flex:1}#ctl input{width:100%}#kurz{font-size:15px;line-height:1.35;grid-area:3/1;color:var(--elfen2)}#mehr{grid-area:3/2}.auf #kurz{visibility:hidden}}
+@media(min-width:1100px){#kurz{display:none}}
+@media(min-width:1100px){.haupt{grid-template-columns:minmax(0,1fr) clamp(330px,27vw,430px);grid-template-areas:"b d" "l l"}
+ .dock{position:relative;bottom:auto;display:flex;box-shadow:none;padding:0;overflow:auto;max-height:calc(max(400px,100svh - 258px))}.dock>.schiene{flex:none;width:12px;height:auto;background:repeating-linear-gradient(0deg,#fff0 0 5px,#ffffff0d 5px 6px),linear-gradient(90deg,#f6c19a 0,#d98850 14%,#b9602f 46%,#8a4119 78%,#4a2009 100%)}
+ .dock>div:last-child{flex:1;margin:0;padding:18px 20px 16px}.dk{gap:10px 14px}.dk h2{flex:1 1 100%;font-size:28px}.dk output{font-size:30px}#ctl{flex:1 1 100%;flex-wrap:wrap}#ctl input{width:100%}
+ .txt{grid-template-columns:1fr;gap:12px;margin-top:16px}}
+/* Felder darunter */
+.u{padding:clamp(22px,4vw,52px) max(14px,2.5vw);max-width:1520px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,30px)}
+.u .voll{grid-column:1/-1}.u p{max-width:76ch}
+ol{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}ol li{counter-increment:s}
+ol button{display:flex;gap:12px;align-items:center;width:100%;min-height:46px;padding:6px 8px;border:0;border-bottom:1px solid #ffffff17;background:none;color:inherit;text-align:left}ol button:hover{background:#ffffff0d}
+ol button::before{content:counter(s);order:2;flex:none;width:1.5em;font:700 17px var(--h);color:var(--kupfer-h);text-align:right}ol button b{order:3;font-weight:400}
+ol .jetzt{background:#c8733f22}ol .jetzt b{font-weight:600}ol .jetzt .lampe{animation:bl .7s infinite alternate}@keyframes bl{to{box-shadow:0 0 0 2px var(--kupfer-h),0 0 0 3px #000,0 0 12px 2px #f3b385aa}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.u input[type=text],.u select{min-height:44px;border:0;border-radius:3px;background:linear-gradient(180deg,#f3ead0,#d8cba6);color:var(--tinte);padding:0 12px;flex:1 1 220px;font-weight:600;box-shadow:inset 0 2px 4px #0005,0 0 0 2px #000}
+.u input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--kupfer)}
+#taste{flex:none;width:112px;height:112px;border-radius:50%;border:0;background:radial-gradient(circle at 38% 30%,#6a625b,#1a1816 58%,#050505);color:var(--elfen);font:700 19px var(--h);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 0 5px #0b0a09,0 0 0 9px #b9602f,0 0 0 10px #000,0 9px 0 6px #050505,0 16px 24px #000;touch-action:none;user-select:none;-webkit-user-select:none}
+#taste.an{transform:translateY(5px);box-shadow:0 0 0 5px #0b0a09,0 0 0 9px #f3b385,0 0 0 10px #000,0 3px 0 6px #050505,0 0 26px #ff5a3c66}
+#lauf{margin-top:14px;font:700 24px/1.3 var(--h);letter-spacing:.14em;min-height:1.4em;color:var(--led);text-shadow:0 0 12px #ff3a1e88;white-space:pre;overflow:hidden}
+pre{overflow-x:auto;background:#050404;padding:14px;border-radius:3px;font-size:14px;margin:12px 0;box-shadow:inset 0 2px 6px #000,0 0 0 1px #2c2824;color:#e8c9a0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}td,th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #ffffff1c;vertical-align:top}td:nth-child(1){font-family:ui-monospace,monospace;font-size:14px;color:var(--kupfer-h)}td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;color:var(--kupfer-h)}
+.klein{font-size:15px;color:var(--elfen2)}.klein h2{font-size:24px}
+.ant{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center}.ant img{width:100%;height:auto;display:block;border-radius:2px;box-shadow:0 0 0 1px #000,0 0 0 4px #14110f,0 0 0 5px var(--kupfer-d)}
+@media(max-width:820px){.u{grid-template-columns:minmax(0,1fr)}.ant{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<style>
-.top{background:var(--putz)}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px max(16px,2.5vw) 8px;max-width:1500px;margin:auto}
-header h1{font-size:clamp(28px,3.4vw,38px)}header p{font-size:16px}#hz{font:700 22px var(--h);font-variant-numeric:tabular-nums}
-.seg{display:flex;margin-left:auto;border-radius:4px;overflow:hidden;background:var(--hell)}.seg .b{border-radius:0;box-shadow:none}
-nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(16px,2.5vw);max-width:1500px;margin:auto;scrollbar-width:none}
-nav button{flex:none;min-height:46px;padding:0 16px;border:0;background:#b2b8ac;border-radius:6px 6px 0 0;font:700 19px var(--h)}nav button[aria-selected=true]{background:#0b0d0e;color:#fff}
-.stage{background:#0b0d0e;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;overscroll-behavior-x:contain}
-.sheet{--w:max(960px,min(100vw,calc((100vh - 400px)*1.7778)));position:relative;width:var(--w);aspect-ratio:16/9;margin:auto;overflow:hidden;user-select:none;-webkit-user-select:none}
-.sheet[hidden]{display:none}.sheet>img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.sheet>img.s{opacity:0}.sheet>img.on{opacity:1}
-.sheet>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.snap{position:absolute;top:0;width:33.333%;height:1px;scroll-snap-align:center}
-.hit{position:absolute;padding:0;border:0;background:none;border-radius:10px;-webkit-tap-highlight-color:transparent}.hit.r{border-radius:50%}.hit.w{touch-action:none;cursor:grab}
-.hit:hover{box-shadow:0 0 0 2px #fff8}.hit.sel{box-shadow:0 0 0 3px #fff}
-.hit.ziel{box-shadow:0 0 0 4px var(--rot),0 0 0 8px #fff;animation:z 1s infinite alternate}@keyframes z{to{box-shadow:0 0 0 7px var(--rot),0 0 0 13px #fff}}
-.hit span{display:none;position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:#fff;color:var(--ink);font:600 14px/1.15 var(--h);padding:4px 7px;border-radius:3px;width:max-content;max-width:125%;text-align:center}
-.namen .hit span{display:block}
-.lv{position:absolute;background:linear-gradient(90deg,#4d8c93dd,#a9dfe0ee 35%,#5fa0a6dd);border-top:2px solid #e9ffff;bottom:0}.gl{position:absolute;overflow:hidden;pointer-events:none}
-.ro{position:absolute;transform:translateX(-50%);background:#fffc;padding:3px 10px;border-radius:3px;font:700 18px var(--h);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
-@media(max-width:1000px){.sheet{--w:150vw}}@media(max-width:640px){.sheet{--w:285vw}.snap{scroll-snap-align:center}}
-</style>
-<section class="top">
-<header><h1>SAQ Grimeton</h1><p><span id="hz">17,200 Hz</span></p><p>Unofficial simulation</p>
+<header class="kopf"><div class="messing schild"><h1>SAQ Grimeton</h1><p>Control room · 17.2 kHz · 1924</p></div>
+<div class="zaehler" role="img" aria-label="Frequency of the alternator" id="hzbox"><svg id="hzled" viewBox="0 0 150 32" aria-hidden="true"></svg><span>Hz</span></div><p class="inoff">Unofficial simulation</p>
 <div class="seg" role="group" aria-label="Data source"><button class="b" id="mSim" aria-pressed="true">Simulation</button><button class="b" id="mLive" aria-pressed="false">Remote display</button></div></header>
+<div class="schiene"></div>
 <nav role="tablist" aria-label="Views" id="tabs"></nav>
-<div class="stage" id="stage"></div>
-<style>
-.dock{position:sticky;bottom:0;z-index:5;background:var(--hell);box-shadow:0 -6px 18px #0004;padding:12px max(16px,2.5vw)}
-.dock>div{max-width:1440px;margin:auto}
-.kopf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.kopf h2{font-size:26px}.kopf output{font:700 30px/1 var(--h);font-variant-numeric:tabular-nums;color:var(--rot);min-width:4.6em}
-#ctl{display:flex;align-items:center;gap:10px}#ctl input{width:min(280px,46vw);height:44px;accent-color:var(--rot)}
-.dock .b:not(.p){background:#fff}#mehr{display:none;margin-left:auto}
-.txt{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:6px 32px;margin-top:8px}.txt h3{font-size:18px;margin-bottom:2px}.txt p{line-height:1.4}
-.fuss{margin-top:6px;font-size:14px}
-.leiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(16px,2.5vw);max-width:1500px;margin:auto}#info{flex:1 1 260px;font-weight:600}
-@media(max-width:1000px){#mehr{display:block}.dock:not(.auf) .lang{display:none}.dock.auf{max-height:72vh;overflow:auto}.txt{grid-template-columns:1fr}.kopf{display:grid;grid-template-columns:minmax(0,1fr) auto}.kopf h2{font-size:22px}.kopf output{font-size:24px;text-align:right}#ctl:empty{display:none}#ctl{grid-column:1/-1}#ctl .b{width:100%}#ctl input{width:100%}#kurz{font-size:15px;line-height:1.35;grid-area:3/1}#mehr{grid-area:3/2}.auf #kurz{visibility:hidden}}
-@media(min-width:1001px){#kurz{display:none}}
-</style>
-<div class="leiste"><button class="b" id="kalt">Cold start</button><button class="b p" id="auto">Start automatically</button><button class="b" id="namen" aria-pressed="false">English names</button><p id="info" role="status">The transmitter is running and keying. Tap an instrument or a switch.</p></div>
-<div class="dock" id="dock"><div>
-<div class="kopf"><h2 id="dT"></h2><output id="dV"></output><div id="ctl"></div><button class="b" id="mehr" aria-expanded="false">Explain</button><p id="kurz"></p></div>
+<div class="haupt"><div class="rahmen"><div class="stage" id="stage"><div class="zoom"><button class="b" id="zM" aria-label="Zoom out">−</button><button class="b" id="zP" aria-label="Zoom in">+</button><button class="b" id="zF" aria-label="Show the whole picture">⤢</button></div><p class="tipp" id="tipp">8K · pinch, double-tap or + to zoom</p></div></div>
+<div class="leiste"><button class="b" id="kalt">Cold start</button><button class="b p" id="auto">Start automatically</button><button class="b" id="zeit" aria-label="Time-lapse">Time ×1</button><button class="b" id="ton" aria-pressed="false">Sound</button><button class="b" id="namen" aria-pressed="false">Names</button><p id="info" role="status">The transmitter is running and sending its tuning loop. Tap an instrument or a switch.</p></div>
+<div class="dock" id="dock"><div class="schiene"></div><div>
+<div class="dk"><h2 id="dT"></h2><span class="platte" id="dS"></span><output id="dV"></output><div id="ctl"></div><button class="b" id="mehr" aria-expanded="false">Explain</button><p id="kurz"></p></div>
 <div class="lang"><div class="txt"><div><h3 id="hZ">What it shows</h3><p id="dZ"></p></div><div><h3>What it does</h3><p id="dM"></p></div><div><h3>How it works</h3><p id="dF"></p></div></div><p class="fuss" id="dQ"></p></div>
-</div></div>
-</section>
-<style>
-.u{color:var(--hell);padding:clamp(32px,5vw,64px) max(16px,2.5vw);max-width:1440px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(28px,5vw,80px)}
-.u h2{font-size:clamp(28px,3vw,38px);margin-bottom:10px}.u .b{color:var(--ink)}.u .b.p{color:#fff}
-ol{list-style:none;margin:14px 0 0;padding:0}ol button{display:flex;gap:12px;align-items:center;width:100%;min-height:44px;padding:6px 10px;border:0;border-bottom:1px solid #ffffff2b;background:none;color:inherit;text-align:left}ol button:hover{background:var(--gruen2)}
-ol i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--hell)}ol .ok i{background:var(--hell)}ol .jetzt{background:var(--gruen2)}ol .jetzt i{border-color:#ff7a6e;background:#ff7a6e}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.u input[type=text],.u select{min-height:44px;border:0;border-radius:4px;background:var(--hell);color:var(--ink);padding:0 12px;flex:1 1 200px}.u input[type=range]{flex:1 1 200px;height:44px;accent-color:#ff7a6e}
-#taste{width:120px;height:120px;border-radius:50%;border:0;background:radial-gradient(circle at 38% 30%,#5b5b5b,#111 58%);color:#fff;font:700 20px var(--h);box-shadow:0 8px 0 #050505,0 14px 22px #0007;touch-action:none;user-select:none;-webkit-user-select:none}#taste.an{transform:translateY(6px);box-shadow:0 2px 0 #050505}
-pre{overflow-x:auto;background:#0b1a17;padding:14px;border-radius:4px;font-size:14px;margin:12px 0}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}td,th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #ffffff22;vertical-align:top}td:nth-child(1){font-family:ui-monospace,monospace;font-size:14px}td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}.voll{grid-column:1/-1}.u a{color:#fff}
-@media(max-width:820px){.u{grid-template-columns:minmax(0,1fr)}}
-</style>
-<div class="u">
-<section style="grid-row:span 2"><h2>On the air in 13 steps</h2><p>“Cold start” resets everything to zero. Tap a step to jump to the right control.</p><ol id="steps"></ol></section>
-<section><h2>Send it yourself</h2><p>Hold down the key or have a text sent in Morse code. Watch the antenna current and the relay corridor while you do.</p>
-<div class="row" style="gap:24px"><button id="taste">Key</button><button class="b" id="ton" aria-pressed="false">Turn sound on</button></div>
-<div class="row"><input type="text" id="msg" maxlength="120" aria-label="Text to send in Morse code" value="CQ CQ CQ DE SAQ SAQ SAQ ="><button class="b p" id="send">Send Morse</button><button class="b" id="stopp">Stop</button></div>
-<p style="margin-top:12px;font:700 24px var(--h);min-height:1.4em" id="lauf"></p></section>
-<section><h2>What is documented and what is not</h2><p style="max-width:75ch">Functions and many figures come from publications of the Alexander association, some generator data from a 1920 article about a machine of the same type in New Brunswick (USA). The layout and look of the panels, some scales and the Swedish labels are free recreations. Every element says which of the two applies. The images are renderings, not photographs.</p>
-<p style="margin-top:10px">Sources: <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/the-alexanderson-transmitter/">The transmitter</a>, <a href="https://alexander.n.se/SAQ-Forum/users/alexander/replies/?lang=en">technical answers in the SAQ forum</a>, <a href="https://earlyradiohistory.us/1920alt.htm">Alexanderson, Transoceanic Radio Communication, 1920</a></p></section>
-<section class="voll"><h2>Experience the original</h2><p style="max-width:75ch">SAQ is real and still transmits. The Alexander association keeps the transmitter in working order and normally goes on the air on 17.2 kHz twice a year: on Alexanderson Day around the turn of June and July, and on the morning of 24 December. This page does not show any values from the station.</p>
+</div></div></div>
+<div class="kabel"></div>
+<main class="u">
+<section class="feld" data-f="A" style="grid-row:span 2"><h2>On the air in 18 steps</h2><p>This is the order the operators in Grimeton follow. “Cold start” stops everything. Tap a step to jump to the right control, or let the station start by itself in time-lapse.</p><ol id="steps"></ol>
+<p style="margin-top:14px" class="klein">Shutting down runs the other way round: field off, 500 V down, main motor off, converters off, both rheostats to the bottom, blower off. The alarm bell rings when the oil pressure falls, so the auxiliary oil pump runs again for the nine minutes the machine takes to coast down.</p></section>
+<section class="feld" data-f="B"><h2>Send it yourself</h2><p>Hold the key or have a text sent in Morse code at 15 words per minute, as the tape sender does. Watch the antenna current, the magnetic amplifier and the regulator while you do.</p>
+<div class="row" style="gap:26px"><button id="taste">Key</button><div style="flex:1 1 200px"><p class="klein">The tape loop on the panel sends <b>VVV VVV VVV DE SAQ</b> for tuning. A message interrupts it.</p></div></div>
+<div class="row"><input type="text" id="msg" maxlength="200" aria-label="Text to send in Morse code" value="CQ CQ CQ DE SAQ SAQ SAQ = THIS IS GRIMETON RADIO/SAQ ON 17.2 KHZ ="><button class="b p" id="send">Send message</button><button class="b" id="stopp">Stop</button></div>
+<p id="lauf" aria-live="off"></p></section>
+<section class="feld" data-f="C"><h2>The antenna</h2><div class="ant"><div><p>Six towers, each 127 m high, carry the antenna over 1.9 km of farmland. A separate view shows how the Morse characters leave it as waves and travel across the Atlantic.</p><div class="row"><a class="b p" href="antenna.html" style="display:inline-flex;align-items:center;text-decoration:none">Open the antenna view</a></div></div><a href="antenna.html" aria-label="Antenna view" id="antBild"></a></div></section>
+<section class="feld voll" data-f="D"><h2>What is documented and what is not</h2><p>The switchboard is modelled on photographs of the real one in Grimeton: three rows of black panels with white letters, the General Electric meters with their copper beads, the Swedish label plates that can be read on the photographs. The start-up procedure and its figures follow the live commentary of the Alexander association during transmissions and answers in its forum. Plates that cannot be read, some scales, the position of several switches and the layout of the machine hall are filled in. Every element says which of the two applies.</p>
+<p style="margin-top:10px">All images are computer renderings made for this page. No photograph, texture or logo of a third party is used.</p>
+<p style="margin-top:10px">Sources: <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/the-alexanderson-transmitter/">The transmitter</a>, <a href="https://alexander.n.se/SAQ-Forum/users/alexander/replies/?lang=en">technical answers in the SAQ forum</a>, <a href="https://commons.wikimedia.org/wiki/Category:Grimeton_VLF_transmitter">photographs on Wikimedia Commons</a>, <a href="https://earlyradiohistory.us/1920alt.htm">Alexanderson, Transoceanic Radio Communication, 1920</a>. The full list is in the <a href="https://github.com/8cH9azbsFifZ/saq-schaltwarte/blob/main/doku/quellen.md">documentation</a>.</p></section>
+<section class="feld voll" data-f="E"><h2>Experience the original</h2><p>SAQ is real and still transmits. The Alexander association keeps the transmitter in working order and normally goes on the air on 17.2 kHz twice a year: on Alexanderson Day around the turn of June and July, and on the morning of 24 December. This page does not show any values from the station.</p>
 <p style="margin-top:10px"><a href="https://alexander.n.se/en/">Alexander association (SAQ)</a> · <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/saq-transmissions/">Transmissions</a> · <a href="https://alexander.n.se/en/the-radio-station-saq-grimeton/lyssna-pa-saq/">Listen to SAQ</a> · <a href="https://alexander.n.se/en/member/">Become a member</a> · <a href="https://grimeton.org/">Visit World Heritage Grimeton</a> · <a href="https://whc.unesco.org/en/list/1134">UNESCO listing</a></p></section>
-<section class="voll"><h2>Remote control by API</h2><p style="max-width:70ch">In the remote display, needles, lamps and relays only follow values that come from outside. The display does not switch anything in the station. Try it here:</p>
+<section class="feld voll" data-f="F"><h2>Remote display by API</h2><p>In the remote display, needles and lamps only follow values that come from outside. The display does not switch anything in the station. Try it here:</p>
 <div class="row"><select id="aTag" aria-label="Reading"></select><input type="range" id="aVal" aria-label="Value" min="0" max="200" value="60"><strong id="aOut" style="min-width:7em"></strong><button class="b p" id="aSend">Send value</button></div>
-<pre><code id="curl"></code></pre><p style="max-width:70ch">This call is for the small server that comes with the project. “Send value” also works without it.</p><p id="aInfo" role="status" style="font-weight:700;margin-top:6px"></p>
+<pre><code id="curl"></code></pre><p>This call is for the small server that comes with the project. “Send value” also works without it.</p><p id="aInfo" role="status" style="font-weight:700;margin-top:6px"></p>
 <details><summary>All readings and their names</summary><div class="scroll"><table><thead><tr><th>Name</th><th>Meaning</th><th>Range</th><th>Now</th></tr></thead><tbody id="tags"></tbody></table></div></details></section>
-<section class="voll" style="font-size:15px"><h2 style="font-size:24px">About this page</h2><p style="max-width:85ch">A private, non-commercial project. It is not an official offering of the Alexander association, the World Heritage Grimeton foundation or UNESCO, and is not endorsed by them. “SAQ” and “Grimeton” only name the transmitter that is being simulated.</p>
-<p style="max-width:85ch;margin-top:8px">Code: GPL-3.0-or-later. Images and texts: CC BY-SA 4.0. Typeface: Sofia Sans, SIL OFL 1.1. <a href="https://github.com/8cH9azbsFifZ/saq-schaltwarte">Source code and documentation</a></p>
-<p style="max-width:85ch;margin-top:8px">This page sets no cookies and loads nothing from third-party servers. The demo is hosted on GitHub Pages; for technical reasons GitHub processes your IP address (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>).</p></section>
-</div>
-<script src="texte.js"></script><script src="sim.js"></script><script src="geo.js"></script>
+<section class="feld voll klein" data-f="G"><h2>About this page</h2><p style="max-width:88ch">A private, non-commercial project. It is not an official offering of the Alexander association, the World Heritage Grimeton foundation or UNESCO, and is not endorsed by them. “SAQ” and “Grimeton” only name the transmitter that is being simulated. Names of manufacturers appear only where they are part of the historic equipment.</p>
+<p style="max-width:88ch;margin-top:8px">Code: GPL-3.0-or-later. Images and texts: CC BY-SA 4.0. Typeface: Sofia Sans, SIL OFL 1.1. <a href="https://github.com/8cH9azbsFifZ/saq-schaltwarte">Source code and documentation</a></p>
+<p style="max-width:88ch;margin-top:8px">This page sets no cookies and loads nothing from third-party servers. The demo is hosted on GitHub Pages; for technical reasons GitHub processes your IP address (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>).</p></section>
+</main>
+<script src="texte.js"></script><script src="sim.js"></script><script src="geo.js"></script><script src="morse.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=(t,c,p)=>{const e=document.createElement(t);if(c)e.className=c;p&&p.append(e);return e};
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const BL=[['tafel','Control panel'],['omf','Converters'],['rel','Relay corridor'],['hf','HF corridor'],['hall','Machine hall']];
-const MET=Object.fromEntries(GEO.meters.map(m=>[m.id,m])),IT={},EH={um:'V',pm:'kW',im1:'A',im2:'A',n:'rpm',df:'Hz',ist:'A',uhf:'V',ia:'A',ife:'A',ic:'A',u125a:'V',u125b:'V',u250:'V',i250:'A',u500:'V',i500:'A',poil:'kg/cm²',pwat:'kg/cm²',toil:'°C',twat:'°C',iline:'mA',u125k:'V',ihf:'A'};
-const frac=(m,v)=>m.log?Math.log(1+Math.max(0,v)/m.log)/Math.log(1+m.max/m.log):(v-m.min)/(m.max-m.min);
-const nf=new Intl.NumberFormat('en-GB',{maximumFractionDigits:0}),n1=new Intl.NumberFormat('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
-const wert=(id,v)=>(['poil','pwat','ist','i500'].includes(id)?n1:nf).format(Math.abs(v)<.05?0:v).replace('-','−')+' '+EH[id];
-let blatt='tafel',sel='ia',modus='sim',taste=0,auto=null,ziel=null;
-const R={},needles={},sprites={},rots=[],levels=[],ros=[];
+const BL=[['wand','Overview'],['motor','Supply · Motor'],['regler','Direct current · Regulator'],['sender','Transmitter'],['halle','Machine hall']].filter(b=>GEO.views[b[0]]);
+const MET=Object.fromEntries(GEO.meters.map(m=>[m.id,m])),SCH=new Set(GEO.switches),RAD=new Set(GEO.wheels),LAM=new Set(GEO.lamps);
+for(const v in GEO.views)for(const[id,g]of Object.entries(GEO.views[v].items)){if(g.kind==='switch')SCH.add(id);if(g.kind==='lamp')LAM.add(id)}
+const EH={ul:'V',il1:'A',il2:'A',uaux:'V',im:'A',u125:'V',u250:'V',i250:'A',u500:'V',i500:'A',ist:'A',ikr:'A',ikd:'A',nmot:'rpm',ifg:'A',um:'V',ia:'A',ia2:'A',ife:'A',imag:'A',poil:'psi',pwat:'psi'};
+const DEZ={ist:1,ikr:2,ikd:2,ifg:1,ife:1,imag:1,i500:1,i250:1};
+function frac(m,v){if(m.pts){const p=m.pts;if(v<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(v<=p[i][0])return p[i-1][1]+(p[i][1]-p[i-1][1])*(v-p[i-1][0])/(p[i][0]-p[i-1][0]);return p[p.length-1][1]}
+  const x=(v-m.min)/(m.max-m.min);return m.law==='sq'?Math.max(0,x)**2:x}
+const nfs=[0,1,2].map(d=>new Intl.NumberFormat('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d})),nf=nfs[0];
+const zahl=(v,d=0)=>nfs[d].format(Math.abs(v)<.5*10**-d?0:v).replace('-','−'),wert=(id,v)=>zahl(v,DEZ[id]||0)+' '+EH[id],sgn=v=>(v>=.5?'+':'')+zahl(v);
+let blatt='',sel='',modus='sim',taste=0,autoTaste=0,auto=null,ziel=null,zeit=1,stopBis=0;
+const R={},D={},sheets={},phys={},vis={},stage=$('stage');
+
+/* Siebensegment-Anzeige als SVG: gibt eine Funktion zurück, die eine Zeichenfolge anzeigt */
+const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g',' ':''};
+function led(x,y,w,h,n,dp){
+  const cw=w/(n+.25*(dp?1:0)),dw=cw*.72,t=dw*.2,hh=h/2,el=[];let s='',px=x;
+  for(let i=0;i<n;i++){
+    const r=(k,a,b,c,d)=>s+=`<rect data-s="${i}${k}" x="${(px+a).toFixed(2)}" y="${(y+b).toFixed(2)}" width="${c.toFixed(2)}" height="${d.toFixed(2)}" rx="${(t*.3).toFixed(2)}"/>`;
+    r('a',t,0,dw-2*t,t);r('g',t,hh-t/2,dw-2*t,t);r('d',t,h-t,dw-2*t,t);r('f',0,t*.6,t,hh-t*.9);r('b',dw-t,t*.6,t,hh-t*.9);r('e',0,hh+t*.3,t,hh-t*.9);r('c',dw-t,hh+t*.3,t,hh-t*.9);
+    px+=cw;if(dp&&i===n-dp-1){s+=`<rect data-s="p" x="${(px-cw*.2).toFixed(2)}" y="${(y+h-t).toFixed(2)}" width="${t.toFixed(2)}" height="${t.toFixed(2)}"/>`;px+=cw*.25}}
+  return{svg:`<g class="led" fill="#ff3a1e" transform="skewX(-5)" style="transform-box:fill-box;transform-origin:center">${s}</g>`,
+    bind(root){const m={};for(const e of root.querySelectorAll('[data-s]'))m[e.dataset.s]=e;let alt=null;
+      return str=>{if(str===alt)return;alt=str;const z=str===null?'':str.replace('.','').padStart(n,' ');for(let i=0;i<n;i++){const on=SEG[z[i]]??'';for(const k of'abcdefg')m[i+k].setAttribute('opacity',on.includes(k)?1:.07)}if(m.p)m.p.setAttribute('opacity',str&&str.includes('.')?1:.07)}}}}
+const hz=led(2,3,146,26,6,1);$('hzled').innerHTML=hz.svg;const hzSet=hz.bind($('hzled'));
 
 /* Blätter aufbauen */
-const NS='http://www.w3.org/2000/svg',sheets={};
+const NS='http://www.w3.org/2000/svg',pc=(x,w)=>(x/w*100).toFixed(3)+'%';
 function bau(b){
   if(sheets[b])return sheets[b];
-  const d=E('div','sheet',$('stage'));sheets[b]=d;const pc=(x,W)=>x/W*100+'%';
-  const im=E('img','',d);im.src=`img/${b}.webp`;im.alt='';
-  for(let i=0;i<3;i++)E('i','snap',d).style.left=i*33.333+'%';
-  const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 2400 1350');let h='';
-  for(const[id,g]of Object.entries(GEO.geo[b])){
-    if(g.n)for(let k=1;k<g.n;k++){const s=E('img','s',d);s.src=`img/${b}_${id}_${k}.webp`;s.alt='';Object.assign(s.style,{left:pc(g.x,2400),top:pc(g.y,1350),width:pc(g.w,2400),height:pc(g.h,1350)});(sprites[id]??=[])[k]=s}
-    if(/^r\d$/.test(id)){rots.push(id);continue}
-    if(/^g\d$/.test(id)){const c=E('div','gl',d);Object.assign(c.style,{left:pc(g.x,2400),top:pc(g.y,1350),width:pc(g.w,2400),height:pc(g.h,1350)});const l=E('div','lv',c);l.style.width='100%';levels.push([+id[1],l]);continue}
-    const t=E('button','hit'+(g.r?' r':'')+(GEO.wheels.includes(id)?' w':''),d),q=g.r?{x:g.x-g.r*1.12,y:g.y-g.r*1.12,w:g.r*2.24,h:g.r*2.24}:g;
-    Object.assign(t.style,{left:pc(q.x,2400),top:pc(q.y,1350),width:pc(q.w,2400),height:pc(q.h,1350)});t.setAttribute('aria-label',TEXT[id].t);t.title=TEXT[id].t;E('span','',t).textContent=TEXT[id].t;IT[id]=t;IT[id].b=b;
-    if(GEO.wheels.includes(id))drehen(t,id);else t.onclick=()=>klick(id);
-    if(g.r)h+=`<g transform="translate(${g.x} ${g.y}) scale(${g.r/500})"><g transform="translate(14 22)" opacity=".28"><path id="s_${id}" d="M-5 230L-3-245L3-245L5 230L16 335L-16 335Z"/></g><g id="n_${id}"><path d="M-8 230L-3.5-250L0-262L3.5-250L8 230Z" fill="#15120e"/><path d="M-9 230L-20 330A24 24 0 0 0 20 330L9 230Z" fill="#15120e"/></g><circle cy="236" cx="4" r="42" opacity=".3"/><circle cy="230" r="38" fill="#1b1a19"/><circle cy="230" r="23" fill="#b48a3f"/><path d="M-15 218L15 242" stroke="#3b2a0c" stroke-width="6"/></g>`;
-  }
-  svg.innerHTML=h;d.insertBefore(svg,d.querySelector('.hit'));
-  for(const id in MET){const a=svg.querySelector('#n_'+id);if(a)needles[id]={a,s:svg.querySelector('#s_'+id),p:frac(MET[id],V[id]??0),v:0}}
-  if(b==='hall')for(const[p,y,f]of[['motor',1150,()=>nf.format(V.n/2.973)+' rpm'],['gear',1150,()=>'1 : 2.97'],['gen',1150,()=>nf.format(V.n)+' rpm, '+nf.format(V.n*488/60)+' Hz']]){const r=E('div','ro',d);const g=GEO.geo.hall[p];r.style.left=pc(g.x+g.w/2,2400);r.style.top=pc(y,1350);ros.push([r,f])}
+  const G=GEO.views[b],W=G.w,H=G.h,d=E('div','sheet '+b);d.b=b;d.W=W;d.H=H;d.z={k:0,x:0,y:0};sheets[b]=d;stage.prepend(d);
+  const q=D[b]={n:{},e:{},s:{},hit:{},rot:[],lv:{},led:null},u=W/1920;
+  const im=E('img','',d);im.src=`img/${b}.webp`;im.alt='';im.decoding='async';
+  d.kach=E('div','kach',d);if(G.tiles)for(let i=0;i<G.tiles*G.tiles;i++){const t=E('img','',d.kach);t.alt='';t.style.left=(i%G.tiles)*100/G.tiles+'%';t.style.top=Math.floor(i/G.tiles)*100/G.tiles+'%'}
+  const sp=E('div','',d),svg=document.createElementNS(NS,'svg'),gl=E('div','',d);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);d.insertBefore(svg,gl);
+  let h=`<defs><filter id="w_${b}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${(1.3*u).toFixed(2)}"/></filter>`,k='';
+  for(const[id,g]of Object.entries(G.items)){
+    if(g.s)for(const st in g.s){const[x,y,w,hh]=g.s[st],s=E('img','s',sp);s.src=`img/${b}_${id}_${st}.webp`;s.alt='';Object.assign(s.style,{left:pc(x,W),top:pc(y,H),width:pc(w,W),height:pc(hh,H)});(q.s[id]??={})[st]=s}
+    if(g.ov){const[x,y,w,hh]=g.ov,s=E('img','ov',gl);s.src=`img/${b}_${id}_g.webp`;s.alt='';Object.assign(s.style,{left:pc(x,W),top:pc(y,H),width:pc(w,W),height:pc(hh,H)})}
+    const T=TEXT[id]||{t:id};
+    if(g.kind==='ge'||g.kind==='nick'||g.kind==='gauge'){const r=g.r,f=v=>(v*r).toFixed(2),fein=g.kind==='gauge';
+      const np=fein?`M${f(-.03)} ${f(.22)}L${f(-.012)} ${f(-.9)}L0 ${f(-1)}L${f(.012)} ${f(-.9)}L${f(.03)} ${f(.22)}Z`:`M${f(-.0195)} 0L${f(-.0062)} ${f(-.93)}L${f(-.0164)} ${f(-.955)}L0 ${f(-1)}L${f(.0164)} ${f(-.955)}L${f(.0062)} ${f(-.93)}L${f(.0195)} 0Z`;
+      if(g.clip)h+=`<clipPath id="c_${b}_${id}"><path d="M${g.clip.map(p=>p.join(' ')).join('L')}Z"/></clipPath>`;
+      k+=`<g${g.clip?` clip-path="url(#c_${b}_${id})"`:''}><g transform="translate(${g.x+r*.03} ${g.y+r*.045})" opacity=".42" filter="url(#w_${b})"><path data-s="${id}" d="${np}"/></g><g transform="translate(${g.x} ${g.y})"><path data-n="${id}" d="${np}" fill="${fein?'#16110c':'#0c0b0a'}"/>${g.clip?'':`<circle r="${f(fein?.1:.06)}" fill="${fein?'#b08a39':'#141210'}"/><circle r="${f(fein?.04:.022)}" fill="${fein?'#3a2b08':'#8c8780'}"/>`}</g></g>`}
+    else if(g.kind==='edge'){const hh=g.y1-g.y0,w=Math.max(1.1*u,(g.b[0]-g.a[0])*.011);
+      k+=`<g data-e="${id}"><rect x="${(w*.9).toFixed(2)}" y="${(g.y0+hh*.12).toFixed(2)}" width="${w.toFixed(2)}" height="${hh.toFixed(2)}" opacity=".5"/><rect x="${(-w/2).toFixed(2)}" y="${(g.y0-hh*.45).toFixed(2)}" width="${w.toFixed(2)}" height="${(hh*1.45).toFixed(2)}" fill="#f1e9d2"/><rect x="${(-w*.22).toFixed(2)}" y="${(g.y0-hh*1.5).toFixed(2)}" width="${(w*.44).toFixed(2)}" height="${(hh*1.1).toFixed(2)}" fill="#0c0b0a"/></g>`}
+    else if(g.kind==='led'){const xs=g.quad.map(p=>p[0]),ys=g.quad.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),L=led(x0+(x1-x0)*.08,y0+(y1-y0)*.16,(x1-x0)*.84,(y1-y0)*.68,6,1);k+=`<g data-led="1" style="filter:drop-shadow(0 0 ${(1.6*u).toFixed(1)}px #ff2a10)">${L.svg}</g>`;q.led=L}
+    else if(g.kind==='level'){const w=Math.hypot(g.b[0]-g.a[0],g.b[1]-g.a[1])*.05;k+=`<line data-lv="${id}" x1="${g.a[0]}" y1="${g.a[1]}" x2="${g.a[0]}" y2="${g.a[1]}" stroke="#7fc9c4" stroke-opacity=".78" stroke-width="${w.toFixed(2)}" stroke-linecap="round"/><circle data-lk="${id}" r="${(w*.9).toFixed(2)}" fill="#e9fffb"/>`}
+    if(g.kind==='rot'){q.rot.push(id)}
+    const[x,y,w,hh]=g.hit,t=E('button','hit',d);Object.assign(t.style,{left:pc(x+w/2,W),top:pc(y+hh/2,H),width:pc(w,W),height:pc(hh,H)});
+    t.setAttribute('aria-label',T.t);t.title=T.t;E('span','platte',t).textContent=KURZ[id]||T.t;if(id==='sec_regler')t.classList.add('oben');q.hit[id]=t;
+    if(g.kind==='wheel'){t.classList.add('w');drehen(t,id)}
+    else if(g.kind==='key'){t.classList.add('h');halten(t,()=>{wahl('key');ta(1)},()=>ta(0))}
+    else if(g.kind==='push'&&id!=='sw_stop'){t.classList.add('h');halten(t,()=>{wahl(id);if(modus==='sim'){stopAuto();B[id]=1}},()=>{B[id]=0})}
+    else if(id.startsWith('sec_'))t.onclick=()=>{zeig(id.slice(4));wahl(start(id.slice(4)))};
+    else t.onclick=()=>klick(id)}
+  svg.innerHTML=h+'</defs>'+k;
+  for(const e of svg.querySelectorAll('[data-n]'))q.n[e.dataset.n]={a:e,s:svg.querySelector(`[data-s="${e.dataset.n}"]`),g:G.items[e.dataset.n]};
+  for(const e of svg.querySelectorAll('[data-e]'))q.e[e.dataset.e]={a:e,g:G.items[e.dataset.e]};
+  for(const e of svg.querySelectorAll('[data-lv]'))q.lv[e.dataset.lv]={a:e,k:svg.querySelector(`[data-lk="${e.dataset.lv}"]`),g:G.items[e.dataset.lv]};
+  if(q.led)q.led=q.led.bind(svg.querySelector('[data-led]'));
   return d}
-function zeig(b,mitte){
-  const neu=b!==blatt||!sheets[b];blatt=b;bau(b);for(const k in sheets)sheets[k].hidden=k!==b;
-  for(const t of $('tabs').children)t.setAttribute('aria-selected',t.dataset.b===b);
-  if(neu){$('stage').scrollLeft=0;const t=[...$('tabs').children].find(t=>t.dataset.b===b);$('tabs').scrollTo({left:t.offsetLeft-60,behavior:'smooth'})}
-  if(mitte&&IT[mitte]){const e=IT[mitte],s=$('stage');s.scrollTo({left:e.offsetLeft+e.offsetWidth/2-s.clientWidth/2,behavior:ruhig?'auto':'smooth'})}}
-const wo=id=>Object.keys(GEO.geo).find(b=>GEO.geo[b][id]);
-$('tabs').innerHTML=BL.map(([b,t])=>`<button role="tab" data-b="${b}">${t}</button>`).join('');
-$('tabs').onclick=e=>{const b=e.target.dataset.b;if(b){zeig(b);wahl({tafel:'ia',omf:'u250',rel:'k2',hf:'td',hall:'gen'}[b]);try{history.replaceState(null,'','#'+b)}catch{}}};
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(BL.some(b=>b[0]===h))zeig(h)});
+const KURZ={sec_motor:'Supply · Motor',sec_regler:'DC · Regulator',sec_sender:'Transmitter'};
+const start=b=>({wand:'sec_sender',motor:'im',regler:'u500',sender:'ia',halle:'gen'}[b]);
+const wo=id=>{if(GEO.views[blatt]?.items[id]&&blatt!=='wand')return blatt;let best=null,bd=1e9;for(const[b]of BL){const g=GEO.views[b].items[id];if(!g||b==='wand')continue;const dd=Math.abs(g.hit[0]+g.hit[2]/2-GEO.views[b].w/2);if(dd<bd){bd=dd;best=b}}return best};
+
+/* Zoomen und Verschieben */
+let vw=0,vh=0;const cur=()=>sheets[blatt];
+function lege(d){const z=d.z,mw=d.W*(GEO.views[d.b].tiles?2:1);z.kmin=Math.max(vw/d.W,vh/d.H);z.kmax=Math.max(z.kmin*2.5,1.3*mw/(d.W*devicePixelRatio));
+  z.k=Math.min(z.kmax,Math.max(z.kmin,z.k||z.kmin));const w=d.W*z.k,h=d.H*z.k;z.x=Math.min(0,Math.max(vw-w,z.x));z.y=Math.min(0,Math.max(vh-h,z.y));
+  d.style.width=w+'px';d.style.height=h+'px';d.style.transform=`translate3d(${z.x.toFixed(1)}px,${z.y.toFixed(1)}px,0)`;stage.classList.toggle('zu',z.k>z.kmin*1.01);kacheln(d)}
+function kacheln(d){const G=GEO.views[d.b],z=d.z,n=G.tiles;if(!n||z.k*devicePixelRatio<1.04)return;const tw=d.W/n*z.k,th=d.H/n*z.k;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const t=d.kach.children[j*n+i];if(t.dataset.l)continue;if((i+1)*tw+z.x>-80&&i*tw+z.x<vw+80&&(j+1)*th+z.y>-80&&j*th+z.y<vh+80){t.dataset.l=1;t.src=`img/${d.b}_z${j*n+i}.webp`}}}
+function zoomAt(d,cx,cy,k2){const z=d.z,k=Math.min(z.kmax,Math.max(z.kmin,k2));z.x=cx-(cx-z.x)*k/z.k;z.y=cy-(cy-z.y)*k/z.k;z.k=k;lege(d)}
+let zAnim=0;function zoomZu(cx,cy,k2){const d=cur(),k0=d.z.k,k1=Math.min(d.z.kmax,Math.max(d.z.kmin,k2)),t0=performance.now(),id=++zAnim;$('tipp').classList.add('weg');
+  if(ruhig)return zoomAt(d,cx,cy,k1);const f=t=>{if(id!==zAnim)return;const p=Math.min(1,(t-t0)/260),e=1-(1-p)**3;zoomAt(d,cx,cy,k0*(k1/k0)**e);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function mass(){const r=stage.getBoundingClientRect();if(!r.width)return;const neu=r.width!==vw||r.height!==vh;vw=r.width;vh=r.height;if(neu)for(const b in sheets){const d=sheets[b],z=d.z,f=z.kmin?z.k/z.kmin:1,mx=z.kmin?(vw/2-z.x)/z.k:d.W/2,my=z.kmin?(vh/2-z.y)/z.k:d.H/2;z.kmin=Math.max(vw/d.W,vh/d.H);z.k=z.kmin*f;z.x=vw/2-mx*z.k;z.y=vh/2-my*z.k;lege(d)}}
+function mitte(id,nah){const d=cur(),g=GEO.views[d.b].items[id];if(!g)return;const z=d.z;if(nah&&z.k<z.kmin*1.2&&vw<700)z.k=Math.min(z.kmax,z.kmin*1.5);z.x=vw/2-(g.hit[0]+g.hit[2]/2)*z.k;z.y=vh/2-(g.hit[1]+g.hit[3]/2)*z.k;lege(d)}
+new ResizeObserver(mass).observe(stage);
+const P=new Map();let zog=false,pin=null;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;zAnim++;P.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});if(P.size===1)zog=false;if(P.size===2){const[a,b]=[...P.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:cur().z.k}}});
+stage.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y,d=cur(),z=d.z;p.x=e.clientX;p.y=e.clientY;
+  if(P.size===1){if(!zog){if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<7)return;zog=true;stage.classList.add('zieht');$('tipp').classList.add('weg');try{stage.setPointerCapture(e.pointerId)}catch{}}z.x+=dx;z.y+=dy;lege(d)}
+  else if(pin){const[a,b]=[...P.values()],r=stage.getBoundingClientRect();zog=true;$('tipp').classList.add('weg');zoomAt(d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,pin.k*Math.hypot(a.x-b.x,a.y-b.y)/pin.d)}});
+for(const n of['pointerup','pointercancel'])stage.addEventListener(n,e=>{P.delete(e.pointerId);if(P.size<2)pin=null;if(!P.size)stage.classList.remove('zieht')});
+stage.addEventListener('click',e=>{if(zog){e.stopPropagation();e.preventDefault();zog=false}},true);
+stage.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();const r=stage.getBoundingClientRect(),d=cur();$('tipp').classList.add('weg');zoomAt(d,e.clientX-r.left,e.clientY-r.top,d.z.k*Math.exp(-e.deltaY*.012))},{passive:false});
+let g0=0;stage.addEventListener('gesturestart',e=>{e.preventDefault();g0=cur().z.k});stage.addEventListener('gesturechange',e=>{e.preventDefault();if(P.size)return;const r=stage.getBoundingClientRect();zoomAt(cur(),e.clientX-r.left,e.clientY-r.top,g0*e.scale)});
+stage.addEventListener('dblclick',e=>{if(e.target.closest('.zoom,.hit.w,.hit.h'))return;const r=stage.getBoundingClientRect(),z=cur().z;zoomZu(e.clientX-r.left,e.clientY-r.top,z.k>z.kmax*.8?z.kmin:z.k*2)});
+$('zP').onclick=()=>zoomZu(vw/2,vh/2,cur().z.k*1.7);$('zM').onclick=()=>zoomZu(vw/2,vh/2,cur().z.k/1.7);$('zF').onclick=()=>zoomZu(vw/2,vh/2,0);
+
+function zeig(b,mit){
+  if(!GEO.views[b])b=BL[0][0];const neu=b!==blatt;blatt=b;bau(b);for(const k in sheets)sheets[k].hidden=k!==b;mass();
+  for(const t of $('tabs').children)if(t.dataset.b)t.setAttribute('aria-selected',t.dataset.b===b);
+  if(neu){const d=cur();d.z.k=0;d.z.x=(vw-d.W*Math.max(vw/d.W,vh/d.H))/2;d.z.y=0;lege(d);const t=[...$('tabs').children].find(t=>t.dataset.b===b);$('tabs').scrollTo({left:t.offsetLeft-60,behavior:ruhig?'auto':'smooth'});for(const k in vis)delete vis[k];try{history.replaceState(null,'','#'+b)}catch{}}
+  if(mit)mitte(mit,true)}
+$('tabs').innerHTML=BL.map(([b,t])=>`<button class="platte" role="tab" data-b="${b}">${t}</button>`).join('')+'<a class="platte" href="antenna.html">Antenna ↗</a>';
+$('tabs').onclick=e=>{const b=e.target.dataset.b;if(b){zeig(b);wahl(start(b))}};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(GEO.views[h]&&h!==blatt){zeig(h);wahl(start(h))}});
 
 /* Auswahl und Erklärung */
-const SCH=new Set(GEO.switches),RAD=new Set(GEO.wheels);
-const an=(id)=>({sw_reg:['Manual','Automatic'],sw_line:['Local','Line'],sw_ant:['Earthed','Antenna'],k1:['Open','Closed'],k2:['Open','Closed'],c1:['Open','Closed'],c2:['Open','Closed'],c3:['Open','Closed'],c4:['Open','Closed'],rl:['Pause','Signal']}[id]||['Off','On']);
+const an=id=>LAM.has(id)?['Dark','Lit']:({sw_reg:['Manual','Automatic'],sw_ant:['Disconnected','Connected'],sw_loop:['Stopped','Running'],sw_field:['Open','Closed'],sw_main:['Open','Closed'],sw_motor:['Open','Closed'],sw_stop:['Ready','Pressed']}[id]||['Off','On']);
+const PAAR={b1u:['w1','b1'],b1d:['w1','b1'],b2u:['w2','b2'],b2d:['w2','b2'],b3u:['wvar','b3'],b3d:['wvar','b3']};
 function anzeige(id){
-  if(MET[id])return wert(id,V[id]??0);if(RAD.has(id))return id==='wvar'?nf.format(((V[id]??0)-.5)*200).replace('-','−')+' %':nf.format((V[id]??0)*100)+' %';
-  if(id==='motor')return nf.format(V.n/2.973)+' rpm';if(id==='gen')return nf.format(V.n)+' rpm';if(id==='tank1')return nf.format(V.w1*100)+' %';if(id==='tank2')return nf.format(V.w2*100)+' %';
-  if(id in V)return an(id)[V[id]>.5?1:0];return''}
+  if(MET[id])return wert(id,V[id]??0);if(id==='wexc'||id==='w250')return zahl((V[id]??0)*100)+' %';if(id==='wtrim')return sgn(((V.wtrim??.5)-.5)*120)+' Hz';
+  if(PAAR[id])return PAAR[id][0]==='wvar'?sgn(((V.wvar??.5)-.5)*200)+' %':zahl((V[PAAR[id][0]]??0)*100)+' %';if(id==='tank1'||id==='tank2')return zahl((V[id]??0)*100)+' %';
+  if(id==='f')return V.ife>1?zahl(V.f)+' Hz':'No signal';if(id==='motor'||id==='rot1')return zahl(V.nmot??0)+' rpm';if(id==='gen'||id==='rot2')return zahl(V.ngen??0)+' rpm';if(id==='gear')return'1 : 2.97';
+  if(id==='bell')return V.bell?'Ringing':'Silent';if(id==='key')return V.key>.5?'Down':'Up';if(id==='sw_stop')return'';
+  if(id in V&&(SCH.has(id)||LAM.has(id)))return an(id)[V[id]>.5?1:0];return''}
 function wahl(id){
-  IT[sel]?.classList.remove('sel');sel=id;IT[id]?.classList.add('sel');const t=TEXT[id];
-  $('dT').textContent=t.t;$('dZ').textContent=t.z;$('dM').textContent=t.m;$('dF').textContent=t.f;$('kurz').textContent=t.z;
+  if(!TEXT[id])return;for(const b in D)D[b].hit[sel]?.classList.remove('sel');sel=id;D[blatt]?.hit[id]?.classList.add('sel');const t=TEXT[id];
+  $('dT').textContent=t.t;$('dS').textContent=t.sv||'';$('dZ').textContent=t.z;$('dM').textContent=t.m;$('dF').textContent=t.f;$('kurz').textContent=t.z;
   $('hZ').textContent=MET[id]?'What it shows':'What it is';
-  $('dQ').textContent=(t.soll?'Target: '+t.soll+'. ':'')+(t.q?'Backed by sources.':'Assumed: value, location or details are not documented.');
-  const c=$('ctl');c.textContent='';
-  if(modus==='sim'&&SCH.has(id)){const b=E('button','b p',c);b.id='dBtn';b.onclick=()=>schalt(id)}
-  if(modus==='sim'&&RAD.has(id)){const r=E('input','',c);r.type='range';r.id='dRad';r.min=0;r.max=1;r.step=.005;r.value=S[id];r.setAttribute('aria-label',t.t);r.oninput=()=>{stopAuto();S[id]=+r.value}}
+  $('dQ').innerHTML=(t.soll?'<b>Target:</b> '+t.soll+'. ':'')+(t.q?'Backed by sources.':'Assumed: value, plate, location or details are not documented.');
+  const c=$('ctl');c.textContent='';if(modus!=='sim')return dock();
+  if(id==='sw_stop'){const b=E('button','b p',c);b.textContent='Press emergency stop';b.onclick=notaus}
+  else if(SCH.has(id)){const b=E('button','b p',c);b.id='dBtn';b.onclick=()=>schalt(id)}
+  else if(RAD.has(id)){const r=E('input','',c);r.type='range';r.id='dRad';r.min=0;r.max=1;r.step=id==='wtrim'?1/12:.005;r.value=S[id];r.setAttribute('aria-label',t.t);r.oninput=()=>{stopAuto();S[id]=+r.value}}
+  else if(PAAR[id]){for(const[x,n]of[['d','▼ Lower'],['u','▲ Raise']]){const b=E('button','b'+(x==='u'?' p':''),c),k=PAAR[id][1]+x;b.textContent=n;b.style.touchAction='none';halten(b,()=>{stopAuto();B[k]=1},()=>{B[k]=0})}}
+  else if(id==='key'){const b=E('button','b p',c);b.textContent='Hold to key';b.style.touchAction='none';halten(b,()=>ta(1),()=>ta(0))}
+  else if(id.startsWith('sec_')){const b=E('button','b p',c);b.textContent='Step up to the panel';b.onclick=()=>{zeig(id.slice(4));wahl(start(id.slice(4)))}}
   dock()}
-function dock(){$('dV').textContent=anzeige(sel);const b=$('dBtn');if(b){const a=an(sel)[S[sel]?0:1],t='Switch '+(a==='On'||a==='Off'?a.toLowerCase():'to '+a.toLowerCase());if(b.textContent!==t)b.textContent=t}const r=$('dRad');if(r&&document.activeElement!==r)r.value=S[sel]}
-const sag=(t)=>{$('info').textContent=t};
+function dock(){$('dV').textContent=anzeige(sel);const b=$('dBtn');if(b){const a=an(sel)[S[sel]?0:1],t=a==='On'||a==='Off'?'Switch '+a.toLowerCase():({Open:'Open',Closed:'Close',Manual:'Switch to manual',Automatic:'Switch to automatic',Disconnected:'Disconnect',Connected:'Connect',Stopped:'Stop the tape',Running:'Start the tape'})[a];if(b.textContent!==t)b.textContent=t}const r=$('dRad');if(r&&document.activeElement!==r)r.value=S[sel]}
+const sag=t=>{$('info').textContent=t};
 function schalt(id,still){
   if(!still)stopAuto();const zu=S[id]?0:1;
+  if(zu&&id!=='sw_main'&&!S.sw_main&&(id==='sw_motor'||id==='sw_dc')){sag('Nothing happens: the main switch is open.');return false}
   if(id==='sw_motor'&&zu){const g=motorSperre();if(g){sag('The motor does not start. '+g);return false}}
-  S[id]=zu;if(zu&&id==='sw_a'&&S.sw_b){S.sw_b=0;sag('Set B was disconnected. Only one set feeds at a time.')}else if(zu&&id==='sw_b'&&S.sw_a){S.sw_a=0;sag('Set A was disconnected. Only one set feeds at a time.')}
-  else sag(TEXT[id].t+': '+an(id)[zu].toLowerCase()+'.');return true}
-function klick(id){wahl(id);if(modus==='sim'&&SCH.has(id))schalt(id);else if(modus==='live'&&SCH.has(id))sag('In the remote display you can look but not switch anything.')}
-function drehen(t,id){let a=null;const w=e=>{const r=t.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
-  t.onpointerdown=e=>{wahl(id);if(modus!=='sim')return;stopAuto();a=w(e);try{t.setPointerCapture(e.pointerId)}catch{}};
-  t.onpointermove=e=>{if(a===null)return;const b=w(e);let d=b-a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;a=b;S[id]=clamp(S[id]+d/(4*Math.PI),0,1)};
-  t.onpointerup=t.onpointercancel=()=>{a=null};t.onclick=()=>wahl(id);
-  t.onkeydown=e=>{const d={ArrowRight:.02,ArrowUp:.02,ArrowLeft:-.02,ArrowDown:-.02}[e.key];if(d&&modus==='sim'){e.preventDefault();S[id]=clamp(S[id]+d,0,1)}}}
+  S[id]=zu;klack(id);sag(TEXT[id].t+': '+an(id)[zu].toLowerCase()+'.');if(id==='sw_loop'&&!zu)band.stop();return true}
+function notaus(){stopAuto();stopBis=performance.now()+500;stopp('Emergency stop.');klack('sw_main');sag('Emergency stop: the main switch is open. Start the auxiliary oil pump for the coast-down.')}
+function klick(id){wahl(id);if(modus==='live'){if(SCH.has(id))sag('In the remote display you can look but not switch anything.');return}if(id==='sw_stop')notaus();else if(SCH.has(id))schalt(id)}
+function drehen(t,id){let a=null;const w=e=>{const r=t.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)},abs=id==='wtrim';
+  t.addEventListener('pointerdown',e=>{e.stopPropagation();wahl(id);if(modus!=='sim')return;stopAuto();a=w(e);try{t.setPointerCapture(e.pointerId)}catch{}});
+  t.addEventListener('pointermove',e=>{if(a===null)return;const b=w(e);let d=b-a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;a=b;S[id]=Math.min(1,Math.max(0,S[id]+d/(abs?1.5*Math.PI:4*Math.PI)))});
+  for(const n of['pointerup','pointercancel'])t.addEventListener(n,()=>{a=null;if(abs)S[id]=Math.round(S[id]*12)/12});
+  t.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d&&modus==='sim'){e.preventDefault();S[id]=Math.min(1,Math.max(0,S[id]+d*(abs?1/12:.02)))}}}
+function halten(t,ein,aus){let h=false;const dn=()=>{if(!h){h=true;ein()}},up=()=>{if(h){h=false;aus()}};
+  t.addEventListener('pointerdown',e=>{e.stopPropagation();try{t.setPointerCapture(e.pointerId)}catch{}dn()});for(const n of['pointerup','pointercancel','blur'])t.addEventListener(n,up);
+  t.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();dn()}});t.addEventListener('keyup',up);t.oncontextmenu=e=>e.preventDefault()}
 $('mehr').onclick=()=>{const a=$('dock').classList.toggle('auf');$('mehr').setAttribute('aria-expanded',a);$('mehr').textContent=a?'Close':'Explain'};
 $('namen').onclick=e=>{const a=document.body.classList.toggle('namen');e.currentTarget.setAttribute('aria-pressed',a)};
+$('zeit').onclick=()=>{zeit={1:4,4:12,12:1}[zeit];$('zeit').textContent='Time ×'+zeit;$('zeit').setAttribute('aria-pressed',zeit>1)};
 
-/* Anfahren */
-const SW=(id,t)=>({id,t,ok:()=>S[id]>.5,tu:()=>S[id]?0:schalt(id,1)}),RD=(id,t,z,ok)=>({id,t,ok,tu:dt=>{S[id]+=clamp(z-S[id],-dt*.16,dt*.16)}});
-const ST=[SW('sw_oil','Switch on the oil pump'),SW('sw_wat','Switch on the cooling water pump'),SW('sw_air','Switch on the fan'),
- {...SW('sw_a','Start converter set A, wait for 250 V'),ok:()=>V.u250>230,tu:()=>{if(!S.sw_a&&!S.sw_b)schalt('sw_a',1)}},
- SW('sw_500','Switch on the 500 V supply for the regulator'),RD('wexc','Turn the field rheostat to 500 V',.8,()=>Math.abs(V.u500-500)<25),
- {id:'sw_motor',t:'Rheostat 1 below 35 %, then connect the motor',ok:()=>S.sw_motor>0,tu:dt=>{if(S.w1>.3)S.w1-=dt*.2;else if(!motorSperre())schalt('sw_motor',1)}},
- RD('w1','Slowly raise rheostat 1 to about 60 %',.6,()=>S.sw_motor&&S.w1>.5&&S.w1<.75&&V.n>2040),
- {...SW('sw_reg','Set the speed regulator to automatic'),ok:()=>S.sw_reg&&Math.abs(V.df)<60},SW('sw_field','Switch on the generator field'),SW('sw_ant','Connect the antenna'),
- RD('w2','Set rheostat 2 for compensation to 60 %',.6,()=>S.w2>.5&&S.w2<.72),
- {id:'wvar',t:'Enable transmitting and tune the variometer for maximum',ok:()=>S.sw_send&&Math.abs(S.wvar-.5)<.05,tu:dt=>{if(!S.sw_send)schalt('sw_send',1);S.wvar+=clamp(.5-S.wvar,-dt*.08,dt*.08)}}];
-$('steps').innerHTML=ST.map((s,i)=>`<li><button data-i="${i}"><i></i>${s.t}</button></li>`).join('');
-const gehe=id=>{zeig(wo(id),id);wahl(id);if(ziel)IT[ziel]?.classList.remove('ziel');ziel=id;IT[id].classList.add('ziel')};
-$('steps').onclick=e=>{const b=e.target.closest('button');if(b){stopAuto();gehe(ST[b.dataset.i].id);$('stage').scrollIntoView({block:'center',behavior:ruhig?'auto':'smooth'})}};
+/* Anfahren nach dem belegten Ablauf */
+const kl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const SW=(id,t,ok)=>({id,t,ok:ok||(()=>S[id]>.5),tu(){if(!S[id])schalt(id,1)}});
+const ST=[SW('sw_main','Close the main switch: 2300 V on the station, the alarm bell rings'),
+ SW('sw_wat','Start the cooling-water pump and wait for 30 psi',()=>V.pwat>=30),
+ SW('sw_circ','Start the circulation pumps of the liquid rheostats'),
+ {id:'sw_oil',t:'Start the auxiliary oil pump: the bell falls silent',ok:()=>V.poil>=12,tu(){if(!S.sw_oil)schalt('sw_oil',1)}},
+ {id:'sw_motor',t:'Start rheostat at the bottom, then start the main motor: about 150 A',ok:()=>S.sw_motor>.5,tu(){if(S.w1>.05)B.b1d=1;else{B.b1d=0;if(!motorSperre())schalt('sw_motor',1)}},ende(){B.b1d=0}},
+ {id:'nmot',t:'Wait about three minutes for 600 rpm, the current falls below 80 A',ok:()=>S.sw_motor>.5&&V.nmot>=600,tu(){}},
+ {id:'sw_oil',t:'The built-in oil pump has taken over: stop the auxiliary pump',ok:()=>V.l_oil>.5&&!S.sw_oil,tu(){if(S.sw_oil&&V.l_oil>.5)schalt('sw_oil',1)}},
+ SW('sw_dc','Start the converter sets for 125/250 V and 500 V',()=>S.sw_dc>.5&&V.u250>200),
+ {id:'wexc',t:'Excite the 500 V generator: the motor voltage rises to about 2000 V',ok:()=>Math.abs(V.u500-500)<25,tu(dt){S.wexc=kl(S.wexc+kl(.8-S.wexc,-dt*.12,dt*.12),0,1)}},
+ {id:'b1u',t:'Raise the liquid in the start rheostat with the push button',ok:()=>S.w1>=.3,tu(){B.b1u=S.w1<.31?1:0},ende(){B.b1u=0}},
+ SW('sw_field','Close the 250 V field: the counter shows the frequency',()=>S.sw_field>.5&&V.ife>4),
+ {id:'b1u',t:'Tune roughly to 17,190 to 17,200 Hz with the start rheostat',ok:()=>S.sw_field>.5&&(V.f>=17185||S.sw_reg>.5&&S.w1>.3),tu(){B.b1u=V.f<17230&&S.w1<.6?1:0},ende(){B.b1u=0}},
+ SW('sw_reg','Switch the speed regulator to automatic',()=>S.sw_reg>.5&&Math.abs(V.df)<15),
+ SW('sw_air','Start the air blower for the keying relays'),
+ SW('sw_ant','Connect the antenna'),
+ {id:'b2u',t:'Hold the key and set the compensation rheostat until the speed holds',ok:()=>S.w2>=.53&&S.w2<=.62,tu(){autoTaste=1;B.b2u=S.w2<.55?1:0;B.b2d=S.w2>.6?1:0},ende(){B.b2u=B.b2d=0;autoTaste=0}},
+ {id:'b3u',t:'Tune the variometer for maximum antenna current',ok:()=>Math.abs(S.wvar-.5)<.012,tu(){autoTaste=1;B.b3u=S.wvar<.496?1:0;B.b3d=S.wvar>.504?1:0},ende(){B.b3u=B.b3d=0;autoTaste=0}},
+ SW('sw_loop','Start the tape: VVV VVV VVV DE SAQ')];
+$('steps').innerHTML=ST.map((s,i)=>`<li><button data-i="${i}"><i class="lampe"></i><b>${s.t}</b></button></li>`).join('');
+const gehe=id=>{const b=wo(id);if(!b)return;zeig(b,id);wahl(id);if(ziel)for(const x in D)D[x].hit[ziel]?.classList.remove('ziel');ziel=id;D[b].hit[id]?.classList.add('ziel')};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){stopAuto();gehe(ST[b.dataset.i].id);stage.scrollIntoView({block:'center',behavior:ruhig?'auto':'smooth'})}};
 const LI=[...$('steps').querySelectorAll('button')];
-function schritte(){const j=ST.findIndex(s=>!s.ok());LI.forEach((b,i)=>{b.classList.toggle('ok',!!ST[i].ok());b.classList.toggle('jetzt',i===j)});return j}
-function stopAuto(){if(auto){auto=null;$('auto').textContent='Start automatically'}if(ziel){IT[ziel]?.classList.remove('ziel');ziel=null}}
-$('kalt').onclick=()=>{simAn();stopAuto();morseAus();Object.assign(S,START);Object.assign(M,{n:0,a:0,b:0,oil:0,wat:0,u5:0,reg:0,to:20,tw:11});sag('Everything is stopped. First step: switch on the oil pump.');gehe('sw_oil')};
-$('auto').onclick=()=>{if(auto)return stopAuto();simAn();if(ST.every(s=>s.ok())){$('kalt').onclick()}auto={i:-1,w:0};$('auto').textContent='Stop'};
-function autoLauf(dt){const j=ST.findIndex(s=>!s.ok());if(j<0){stopAuto();sag('SAQ is on the air.');zeig('tafel','ia');wahl('ia');morse($('msg').value,true);return}
-  if(j!==auto.i){auto.i=j;auto.w=1.3;gehe(ST[j].id);sag('Step '+(j+1)+': '+ST[j].t)}
+function schritte(){const j=ST.findIndex(s=>!s.ok());LI.forEach((b,i)=>{b.firstChild.classList.toggle('an',!!ST[i].ok());b.classList.toggle('jetzt',i===j)});return j}
+function stopAuto(){if(auto){ST[auto.i]?.ende?.();auto=null;autoTaste=0;for(const k in B)B[k]=0;$('auto').textContent='Start automatically'}if(ziel){for(const x in D)D[x].hit[ziel]?.classList.remove('ziel');ziel=null}}
+const RUHE={n:0,pw:0,pa:0,g:0,u5:0,u2:0,ife:0,reg:0,ia:0,mag:0,heat:0,trip:''};
+function kalt(){simAn();stopAuto();tel.stop();band.stop();Object.assign(S,START);Object.assign(M,RUHE);sag('Everything is stopped. First step: close the main switch.');gehe('sw_main')}
+$('kalt').onclick=kalt;
+$('auto').onclick=()=>{if(auto)return stopAuto();simAn();if(ST.every(s=>s.ok()))kalt();auto={i:-2,w:0};$('auto').textContent='Stop'};
+function autoLauf(dt){const j=ST.findIndex(s=>!s.ok());
+  if(j!==auto.i){ST[auto.i]?.ende?.();if(j<0){stopAuto();sag('SAQ is on the air.');zeig('sender','ia');wahl('ia');return}auto.i=j;auto.w=1.4;gehe(ST[j].id);sag('Step '+(j+1)+' of '+ST.length+' (time-lapse ×8): '+ST[j].t)}
   if((auto.w-=dt)<0)ST[j].tu(dt)}
 
-/* Morsen */
-const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.','.':'.-.-.-',',':'--..--','?':'..--..','/':'-..-.','=':'-...-','+':'.-.-.','Ä':'.-.-','Ö':'---.','Ü':'..--'};
-let mq=null;
-function morse(t,endlos){const q=[];t=t.toUpperCase();for(let i=0;i<t.length;i++){const c=MC[t[i]];if(!c){q.push([0,4,i]);continue}for(const z of c)q.push([1,z==='.'?1:3,i],[0,1,i]);q.push([0,2,i])}q.push([0,14,t.length]);mq=q.some(x=>x[0])?{q,i:0,r:q[0][1],t,endlos}:null}
-function morseAus(){mq=null;$('lauf').textContent=''}
-function morseTakt(dt){if(!mq)return 0;mq.r-=dt/.1;while(mq.r<=0){if(++mq.i>=mq.q.length){if(!mq.endlos){morseAus();return 0}mq.i=0}mq.r+=mq.q[mq.i][1]}
-  const p=mq.q[mq.i][2],s=mq.t.slice(Math.max(0,p-22),p+1);if(mq.p!==s){mq.p=s;$('lauf').textContent=s}return mq.q[mq.i][0]}
-$('send').onclick=()=>{simAn();if(!S.sw_send)sag('Transmit enable is off. Nothing goes into the antenna.');morse($('msg').value,true)};$('stopp').onclick=morseAus;
-const tk=$('taste'),ta=v=>{if(v){simAn();mq&&morseAus()}taste=v;tk.classList.toggle('an',!!v)};
-tk.onpointerdown=e=>{try{tk.setPointerCapture(e.pointerId)}catch{}ta(1)};tk.onpointerup=tk.onpointercancel=tk.onblur=()=>ta(0);tk.oncontextmenu=e=>e.preventDefault();
-tk.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();ta(1)}};tk.onkeyup=()=>ta(0);
-let ac,gain;$('ton').onclick=e=>{const b=e.currentTarget;if(!ac){ac=new AudioContext();const o=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;o.frequency.value=700;o.connect(gain).connect(ac.destination);o.start()}const a=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',a);b.textContent=a?'Turn sound off':'Turn sound on';a?ac.resume():ac.suspend()};
+/* Morsen: Lochstreifen-Schleife und Nachricht */
+const band=Geber(),tel=Geber();
+$('send').onclick=()=>{simAn();if(!(S.sw_ant&&S.sw_field&&S.sw_dc&&V.nmot>600))sag('Nothing reaches the antenna yet: the transmitter is not ready.');tel.start($('msg').value,false)};$('stopp').onclick=()=>{tel.stop();if(S.sw_loop){S.sw_loop=0;band.stop()}};
+const tk=$('taste'),ta=v=>{if(v)simAn();taste=v;tk.classList.toggle('an',!!v)};halten(tk,()=>ta(1),()=>ta(0));
+
+/* Ton: Maschinenklang nach der Spektralanalyse zweier Aufnahmen aus der Halle, Alarmglocke, Mithörton, Schaltgeräusch */
+let ac=null,T=null;
+function tonBau(){ac=new AudioContext();const out=ac.createDynamicsCompressor();out.connect(ac.destination);const g=v=>{const n=ac.createGain();n.gain.value=v;return n},o=(f,typ='sine')=>{const n=ac.createOscillator();n.type=typ;n.frequency.value=f;n.start();return n};
+  const rausch=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),rd=rausch.getChannelData(0);for(let i=0;i<rd.length;i++)rd[i]=Math.random()*2-1;
+  T={m:g(0),w:g(0),r:g(0),c:g(0),p:g(0),b:g(0),s:g(0),h:g(0),os:[],out};
+  for(const[h,a]of[[1,.5],[2,1],[3,.34],[4,.22],[6,.1]]){const x=o(90*h,h>2?'triangle':'sine'),y=g(a*.5);x.connect(y).connect(T.m);T.os.push([x,h])}
+  T.wo=o(1700);T.wo.connect(T.w);
+  const rs=ac.createBufferSource();rs.buffer=rausch;rs.loop=true;rs.start();T.rf=ac.createBiquadFilter();T.rf.type='bandpass';T.rf.frequency.value=600;T.rf.Q.value=.6;rs.connect(T.rf).connect(T.r);
+  for(const[f,a]of[[201,1],[402,.3]]){const y=g(a);o(f).connect(y).connect(T.c)}
+  for(const[f,a]of[[158.3,1],[316.6,.5],[474.9,.25]]){const y=g(a);o(f,'triangle').connect(y).connect(T.p)}
+  for(const[f,a]of[[100,1],[200,.3]]){const y=g(a);o(f).connect(y).connect(T.h)}
+  o(700).connect(T.s);
+  const gl=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),gd=gl.getChannelData(0),sr=ac.sampleRate;
+  for(let s=0;s<11;s++){const i0=Math.floor(s*sr/11);for(let i=0;i<sr/11*2.2&&i0+i<gd.length;i++){const t=i/sr,e=Math.exp(-t/.07);gd[i0+i]+=e*(.5*Math.sin(2*Math.PI*2030*t)+.32*Math.sin(2*Math.PI*3170*t)+.2*Math.sin(2*Math.PI*4890*t)+.12*Math.sin(2*Math.PI*6240*t))*.5+(i<60?(Math.random()-.5)*.6:0)}}
+  const bs=ac.createBufferSource();bs.buffer=gl;bs.loop=true;bs.start();bs.connect(T.b);
+  for(const k of'mwrcpbsh')T[k].connect(out)}
+function tonTakt(){if(!ac||ac.state!=='running')return;const t=ac.currentTime,x=(V.nmot||0)/NSOLL,z=(g,v,tc=.08)=>g.gain.setTargetAtTime(v,t,tc);
+  for(const[o,h]of T.os)o.frequency.setTargetAtTime(Math.max(1,91*x*h),t,.05);T.wo.frequency.setTargetAtTime(Math.max(1,1706*x),t,.05);T.rf.frequency.setTargetAtTime(250+700*x,t,.1);
+  z(T.m,x>.004?.085*Math.min(1,x*1.4)*(1+.3*(V.down||0)):0);z(T.w,.016*x*x*(1+.5*(V.down||0)));z(T.r,.05*x*x+(V.l_air?.018:0)+(V.pwat>5?.008:0));
+  z(T.c,V.u250>20||V.u500>20?.02:0,.4);z(T.p,(V.l_circ?.01:0)+(V.l_air?.012:0)+(V.sw_oil&&V.ul>100?.008:0),.2);z(T.h,V.ul>100?.012:0,.1);z(T.b,V.bell?.13:0,.01);z(T.s,V.ia>8?.05:0,.005)}
+function klack(id){if(!ac||ac.state!=='running')return;const gross=/sw_(main|motor|dc)/.test(id),n=ac.sampleRate*.25,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++){const t=i/ac.sampleRate;d[i]=(Math.random()*2-1)*Math.exp(-t/.006)*.5+Math.sin(2*Math.PI*(gross?70:160)*t)*Math.exp(-t/(gross?.06:.02))*(gross?.9:.4)+(t>.03?(Math.random()*2-1)*Math.exp(-(t-.03)/.004)*.3:0)}
+  const s=ac.createBufferSource();s.buffer=b;s.connect(T.out);s.start()}
+$('ton').onclick=e=>{const b=e.currentTarget;if(!ac)tonBau();const a=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',a);a?ac.resume():ac.suspend()};
 
 /* Fernanzeige: gleiche Schnittstelle für Server (SSE), Artefakt-Datenbank und postMessage */
 let dbDoc=null,sse=false,letzte=0;
 const gut=o=>{const r={};if(o&&typeof o==='object')for(const k in o)if((k in V||k in S)&&Number.isFinite(+o[k]))r[k]=+o[k];return r};
-function empfang(o){const g=gut(o);if('key'in g){const k=g.key>.5?1:0;for(const x of['k1','c1','c2','c3','c4','rl'])if(!(x in g))g[x]=k;if(!('k2'in g))g.k2=1-k}Object.assign(R,g);letzte=Date.now()}
-function setModus(m){if(m===modus)return;modus=m;stopAuto();if(m==='live')morseAus();$('mSim').setAttribute('aria-pressed',m==='sim');$('mLive').setAttribute('aria-pressed',m==='live');wahl(sel);$('kalt').disabled=$('auto').disabled=false;sag(m==='sim'?'Simulation active. You can operate switches and handwheels.':'Remote display active.')}
+function empfang(o){const g=gut(o);if('key'in g&&!('down'in g))g.down=g.key>.5?1:0;if('down'in g&&!('l_key'in g))g.l_key=g.down;Object.assign(R,g);letzte=Date.now()}
+function setModus(m){if(m===modus)return;modus=m;stopAuto();if(m==='live')tel.stop();$('mSim').setAttribute('aria-pressed',m==='sim');$('mLive').setAttribute('aria-pressed',m==='live');wahl(sel);for(const i of['kalt','auto','zeit','send','stopp'])$(i).disabled=m==='live';sag(m==='sim'?'Simulation active. You can operate switches and handwheels.':'Remote display active.')}
 let bleib=false;const feed=o=>{empfang(o);if(!bleib)setModus('live')},simAn=()=>{bleib=true;setModus('sim')};$('mSim').onclick=simAn;$('mLive').onclick=()=>{bleib=false;if(!letzte)Object.assign(R,V);setModus('live')};
+const ALLE=()=>GEO.switches.filter(s=>s!=='sw_stop').concat(['sw_wat','sw_circ','sw_oil','sw_air'],GEO.wheels,['w1','w2','wvar'],GEO.lamps,['key','bell','f']);
 window.SAQ={set(o){bleib=false;feed(o)},get:()=>({...V}),mode:m=>m?setModus(m==='sim'?'sim':'live'):modus,tags:()=>GEO.meters.map(({id,min,max})=>({id,min,max,unit:EH[id],name:TEXT[id].t}))};
 addEventListener('message',e=>{if(e.data&&e.data.type==='saq:set')SAQ.set(e.data.values)});
 if(location.protocol.startsWith('http')&&!window.claude)fetch('api/v1/values').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.values)return;sse=true;const es=new EventSource('api/v1/stream');es.onmessage=e=>{const o=JSON.parse(e.data);if(Object.keys(o).length)feed(o)}}).catch(()=>{});
@@ -221,26 +337,42 @@ at.onchange=()=>apiForm(1);$('aVal').oninput=()=>apiForm();apiForm(1);
 let laeuft=false;$('aSend').onclick=async()=>{if(laeuft)return;laeuft=true;const id=at.value,o={[id]:+(+$('aVal').value).toFixed(2)};if(!letzte)Object.assign(R,V);SAQ.set(o);let t='Shown in this window only.';
   try{if(sse){const r=await fetch('api/v1/values',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});t=r.ok?'Sent to the server. All open displays follow.':'The server refused it ('+r.status+').'}
   else if(dbDoc){const v={};for(const k in R)v[k]=Math.round(R[k]*100)/100;await dbDoc.set({v,ts:Date.now()});t='Sent. Everyone who has this page open sees the value.'}}catch{t='Sending to others was not allowed. The value only applies in this window.'}
-  $('aInfo').textContent=t;laeuft=false;zeig(wo(id),id);wahl(id)};
-$('tags').innerHTML=GEO.meters.map(m=>`<tr><td>${m.id}</td><td>${TEXT[m.id].t}</td><td>${String(m.min).replace('-','−')} to ${m.max} ${EH[m.id]}</td><td id="t_${m.id}"></td></tr>`).join('')+GEO.switches.concat(GEO.wheels,['key']).map(id=>`<tr><td>${id}</td><td>${TEXT[id]?.t||'Morse key'}</td><td>${GEO.wheels.includes(id)?'0 to 1':'0 or 1'}</td><td id="t_${id}"></td></tr>`).join('');
+  $('aInfo').textContent=t;laeuft=false;const b=wo(id);if(b){zeig(b,id);wahl(id)}};
+$('tags').innerHTML=GEO.meters.map(m=>`<tr><td>${m.id}</td><td>${TEXT[m.id].t}</td><td>${String(m.min).replace('-','−')} to ${m.max} ${EH[m.id]}</td><td id="t_${m.id}"></td></tr>`).join('')+ALLE().map(id=>`<tr><td>${id}</td><td>${TEXT[id]?.t||{w1:'Level of the start rheostat',w2:'Level of the compensation rheostat',wvar:'Variometer position'}[id]}</td><td>${id==='f'?'Hz':RAD.has(id)||/^w/.test(id)?'0 to 1':'0 or 1'}</td><td id="t_${id}"></td></tr>`).join('');
+
+{const i=new Image();i.alt='The six antenna towers of Grimeton at sunrise';i.loading='lazy';i.onload=()=>$('antBild').append(i);i.src='img/antenne_k.webp'}
+/* Antennenansicht in einem zweiten Fenster folgt dem Tasten */
+const funk='BroadcastChannel'in window?new BroadcastChannel('saq'):null;let fDown=-1,fUhr=0;
 
 /* Takt */
-let t0=performance.now(),rest=0,ph=0,uhr=0;const vis={};
-function bild(id,k){const s=sprites[id];if(!s||vis[id]===k)return;vis[id]=k;for(let i=1;i<s.length;i++)s[i].classList.toggle('on',i===k)}
+let t0=performance.now(),rest=0,uhr=9,ph1=0,ph2=0;
+function bild(b,id,k){const s=D[b].s[id];if(!s||vis[id]===k)return;vis[id]=k;for(const i in s)s[i].classList.toggle('on',+i===k)}
+function unscharf(b,id,an){const s=D[b].s[id];if(!s)return;if(vis[id]===(an?-2:-3))return;vis[id]=an?-2:-3;let i=1;for(const k in s){s[k].classList.toggle('on',an);s[k].style.opacity=an?1/(++i):''}}
 function takt(t){
-  let dt=Math.min(.1,(t-t0)/1000);t0=t;
-  if(modus==='sim'){if(auto)autoLauf(dt);const k=morseTakt(dt)||taste;rest+=dt;while(rest>=.01){step(.01,k);rest-=.01}}else{const g=1-Math.exp(-dt/.12);for(const k in R)V[k]=(k in MET||RAD.has(k))?(V[k]??0)+(R[k]-(V[k]??0))*g:R[k]}
-  if(gain)gain.gain.setTargetAtTime(V.key>.5&&V.ia>8?.12:0,ac.currentTime,.006);
-  for(const id in needles){const n=needles[id],z=clamp(frac(MET[id],V[id]??0),-.05,1.06),w=id==='ia'?11:id==='n'?9:16;for(let i=0;i<2;i++){n.v+=((z-n.p)*w*w-n.v*w*1.35)*dt/2;n.p+=n.v*dt/2}
-    if(GEO.geo[blatt][id]&&Math.abs(n.p-(n.q??9))>.0004){n.q=n.p;const a=`rotate(${(-50+100*n.p).toFixed(2)} 0 230)`;n.a.setAttribute('transform',a);n.s.setAttribute('transform',a)}}
-  for(const id in sprites){if(!GEO.geo[blatt][id])continue;if(RAD.has(id)){const f=((-(V[id]??0)*30)%6+6)%6;bild(id,Math.floor(f))}else if(id in V)bild(id,V[id]>.5?1:0)}
-  if(blatt==='hall'){if(!ruhig&&V.n>1){ph=(ph+dt*V.n/2115*14)%6;for(const r of rots)bild(r,Math.floor((r==='r3'?ph*1:ph*.5+3)%6))}for(const[i,l]of levels)l.style.height=(i===1?V.w1:i===2?V.w2:.5)*100+'%'}
-  if((uhr+=dt)>.15){uhr=0;dock();$('hz').textContent=nf.format(V.n*488/60)+' Hz';schritte();if(blatt==='hall')for(const[r,f]of ros)r.textContent=f();
+  const dt=Math.min(.1,(t-t0)/1000);t0=t;
+  if(modus==='sim'){if(auto)autoLauf(dt);if(S.sw_loop>.5&&!band.aktiv())band.start(SCHLEIFE,true);if(S.sw_loop<.5&&band.aktiv())band.stop();
+    const k=taste||autoTaste||(tel.aktiv()?tel.takt(dt):band.takt(dt));rest+=dt*(auto?8:zeit);let n=0;while(rest>=.01&&n++<400){step(.01,k);rest-=.01}if(n>400)rest=0;if(M.trip){sag(M.trip);M.trip=''}}
+  else{const g=1-Math.exp(-dt/.12);for(const k in R)V[k]=(k in MET||RAD.has(k)||/^(w1|w2|wvar|tank|f$|nmot|ngen|rot)/.test(k))?(V[k]??0)+(R[k]-(V[k]??0))*g:R[k];if('nmot'in R){V.rot1=V.nmot;V.rot2=V.ngen=V.nmot*GEAR;if(!('f'in R))V.f=V.nmot*HZ}}
+  tonTakt();
+  const q=D[blatt],G=GEO.views[blatt].items;
+  for(const id in MET){const m=MET[id],p=phys[id]??={p:frac(m,V[id]??0),v:0},z=kl(frac(m,V[id]??0),-.03,1.04),w=m.kind==='edge'?13:id==='ia'||id==='ia2'?24:id==='nmot'?8:16;
+    for(let i=0;i<2;i++){p.v+=((z-p.p)*w*w-p.v*w*1.3)*dt/2;p.p+=p.v*dt/2}
+    const n=q.n[id],e=q.e[id];if(n&&Math.abs(p.p-(n.q??9))>.0003){n.q=p.p;const a=`rotate(${(n.g.a0+n.g.sw*p.p).toFixed(2)})`;n.a.setAttribute('transform',a);n.s.setAttribute('transform',a)}
+    if(e&&Math.abs(p.p-(e.q??9))>.0003){e.q=p.p;e.a.setAttribute('transform',`translate(${(e.g.a[0]+(e.g.b[0]-e.g.a[0])*p.p).toFixed(2)} 0)`)}}
+  for(const id in q.s){const g=G[id];if(g.kind==='rot')continue;
+    if(g.kind==='wheel')bild(blatt,id,g.absolute?Math.round((V[id]??0)*(g.n-1)):Math.floor((((V[id]??0)*7.5*g.n)%g.n+g.n)%g.n));
+    else if(id==='sw_stop')bild(blatt,id,t<stopBis?1:0);else if(id==='key')bild(blatt,id,V.key>.5?1:0);else bild(blatt,id,(V[id]??0)>.5?1:0)}
+  if(q.rot.length){const u1=(V.rot1??0)/60,u2=(V.rot2??0)/60;ph1=(ph1+dt*u1*3)%1;ph2=(ph2+dt*u2*3)%1;
+    for(const id of q.rot){const g=G[id],u=id==='rot2'?u2:u1,p=id==='rot2'?ph2:ph1;if(ruhig||u*3*g.n<28){unscharf(blatt,id,false);bild(blatt,id,ruhig?0:Math.floor(p*g.n))}else unscharf(blatt,id,true)}}
+  for(const id in q.lv){const l=q.lv[id],v=kl(V[id]??0,0,1),x=l.g.a[0]+(l.g.b[0]-l.g.a[0])*v,y=l.g.a[1]+(l.g.b[1]-l.g.a[1])*v;if(l.q!==v){l.q=v;l.a.setAttribute('x2',x);l.a.setAttribute('y2',y);l.k.setAttribute('cx',x);l.k.setAttribute('cy',y)}}
+  if(funk&&((V.down||0)!==fDown||t-fUhr>700)){fDown=V.down||0;fUhr=t;try{funk.postMessage({down:fDown,ia:V.ia||0,f:V.f||0,txt:tel.aktiv()?tel.text():band.text()})}catch{}}
+  if((uhr+=dt)>.12){uhr=0;dock();const fz=V.ul>100?(V.ife>1&&V.f>50?V.f.toFixed(1):'0.0'):null;hzSet(fz);q.led?.(fz);schritte();
+    const lt=tel.aktiv()?tel.text():band.text();if($('lauf').textContent!==lt)$('lauf').textContent=lt;
     if(modus==='live'&&letzte){const s=Math.round((Date.now()-letzte)/1000);sag(s<15?'Remote display: values are up to date.':'Remote display: last value '+(s<120?s+' seconds':Math.round(s/60)+' minutes')+' ago. The display may be out of date.')}
-    if(document.querySelector('details').open)for(const id in V){const c=$('t_'+id);if(c)c.textContent=MET[id]?wert(id,V[id]):n1.format(V[id])}}
+    if(document.querySelector('details').open)for(const id in V){const c=$('t_'+id);if(c)c.textContent=MET[id]?wert(id,V[id]):zahl(V[id],id==='f'?0:2)}}
   requestAnimationFrame(takt)}
-Object.assign(M,{a:1,b:0,n:2115,oil:2,wat:3,u5:500,to:47,tw:21});for(let i=0;i<400;i++)step(.02,0);
-const los=d=>{if(d&&d.S){Object.assign(S,d.S);Object.assign(M,d.M);if(d.msg)$('msg').value=d.msg}const h=location.hash.slice(1),b=(d&&d.b)||(BL.some(x=>x[0]===h)?h:'tafel');zeig(b);wahl(d&&TEXT[d.sel]?d.sel:b==='tafel'?'ia':b==='hall'?'gen':b==='hf'?'td':b==='rel'?'k2':'u250');if(b==='tafel')zeig('tafel','ia');morse($('msg').value,true);requestAnimationFrame(takt)};
+Object.assign(S,LAUF);Object.assign(M,{n:NSOLL,pw:36,pa:0,g:1,u5:500,u2:250,ife:6,reg:0,ia:0,mag:22,heat:0,trip:''});for(let i=0;i<1500;i++)step(.02,0);
+const los=d=>{if(d&&d.S){Object.assign(S,d.S);Object.assign(M,d.M);if(d.msg)$('msg').value=d.msg}const h=location.hash.slice(1),b=(d&&d.b)||(GEO.views[h]?h:GEO.views.sender?'sender':BL[0][0]);zeig(b);wahl(d&&TEXT[d.sel]?d.sel:start(b));if(vw<700)mitte(sel);requestAnimationFrame(takt);setTimeout(()=>$('tipp').classList.add('weg'),9000)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:{...S},M:{...M},b:blatt,sel,msg:$('msg').value}));hot?.ready?hot.ready(los):los(hot?.data);
 }
 </script></body></html>

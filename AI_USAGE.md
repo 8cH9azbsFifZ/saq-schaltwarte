@@ -38,11 +38,12 @@ Anpassbar: `git config ai-tokens.effort-factor`, `ai-tokens.rate-{code,tests,doc
 
 | Commits | Calls | Input | Cached | Output | AIU | Std. ohne KI |
 |--:|--:|--:|--:|--:|--:|--:|
-| 2 | 20 | 4506613 | 4317461 | 50545 |  | 37.4 |
+| 3 | 532 | 120532229 | 115948027 | 1173343 |  | 91.0 |
 
 ## Commits
 
 | ID | Datum | Betreff | Agent/Modell(e) | Calls | Input | Cached | Output | AIU | Zeilen c/t/d/k/− | Std. ohne KI |
 |---|---|---|---|--:|--:|--:|--:|--:|---|--:|
 | e1691180 | 2026-12-24T11:07+01:00 | docs: Veröffentlichung vorbereitet, Lizenzen, Quellen und Dokumentation | claude-code/claude-opus-5-6 | 11 | 2088592 | 1982337 | 25784 |  | 25/2/1366/10/65 | 25.1 |
-| f06a1c29 | 2026-12-24T11:17+01:00 | (offen) | claude-code/claude-opus-5-6 | 9 | 2418021 | 2335124 | 24761 |  | 137/1/122/2/257 | 12.3 |
+| f06a1c29 | 2026-12-24T11:17+01:00 | feat: Oberfläche, Erklärungen und Dokumentation auf Englisch | claude-code/claude-opus-5-6 | 9 | 2418021 | 2335124 | 24761 |  | 137/1/122/2/257 | 12.3 |
+| 87cc3206 | 2026-12-24T19:19+01:00 | (offen) | claude-code/claude-fable-5-2, claude-code/claude-opus-5-6 | 512 | 116025616 | 111630566 | 1122798 |  | 715/47/89/79/409 | 53.6 |

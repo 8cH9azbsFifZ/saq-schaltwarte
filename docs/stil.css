@@ -1,0 +1,46 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Gemeinsames Aussehen: schwarzer Lack, Kupferschienen, Messingschilder, gravierte Elfenbeinschilder, stoffumsponnene Leitungen. */
+:root{color-scheme:dark;--lack:#0b0a09;--lack2:#151311;--lack3:#211e1b;--fuge:#000;--elfen:#ebe1c5;--elfen2:#cdc09c;--tinte:#1a140c;--matt:#a39a86;
+--kupfer:#c8733f;--kupfer-h:#f3b385;--kupfer-d:#6b3013;--messing:#c9a253;--messing-h:#f1dc9d;--messing-d:#76571b;--rot:#ff5a3c;--gruen:#5fe09a;--led:#ff3a1e;
+--cu:linear-gradient(180deg,#f6c19a 0,#d98850 14%,#b9602f 46%,#8a4119 78%,#4a2009 100%);
+--ms:linear-gradient(180deg,#f3e2a8 0,#d2b061 16%,#b08a39 52%,#8b6a24 80%,#5d4513 100%);
+--h:"Sofia Sans Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--lack);color:var(--elfen);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(120% 70% at 50% -10%,#3a23121f,#0000 60%),repeating-linear-gradient(0deg,#ffffff03 0 1px,#0000 1px 3px)}
+h1,h2,h3{font-family:var(--h);font-weight:700;line-height:1.05;margin:0}p{margin:0}a{color:var(--kupfer-h)}a:hover{color:#fff}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--messing-h);outline-offset:2px;box-shadow:0 0 0 5px #000}
+/* Bakelitknopf mit Kupferrand; .p = Kupfer; gedrückt = Messing */
+.b{min-height:44px;padding:0 16px;border:1px solid #000;border-radius:5px;background:linear-gradient(180deg,#2e2a26,#171513);color:var(--elfen);font-weight:600;
+box-shadow:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #0009,0 0 0 1px var(--kupfer-d),0 2px 0 #000;white-space:nowrap}
+.b:hover{box-shadow:inset 0 1px 0 #ffffff33,inset 0 -1px 0 #0009,0 0 0 1px var(--kupfer),0 2px 0 #000}.b:active{transform:translateY(1px)}
+.b.p{background:var(--cu);color:#1a0b03;font-weight:700;text-shadow:0 1px 0 #ffd9bd66;box-shadow:inset 0 1px 0 #fff6,inset 0 -1px 0 #0006,0 0 0 1px #2c1206,0 2px 0 #000}
+.b.p:hover{filter:brightness(1.12)}.b[aria-pressed=true]{background:var(--ms);color:#1b1305;text-shadow:0 1px 0 #fff5;box-shadow:inset 0 1px 0 #fff7,0 0 0 1px #3a2a08,0 2px 0 #000}
+.b:disabled{opacity:.45;cursor:default}
+/* Kupferschiene mit Schrauben */
+.schiene{height:12px;background:radial-gradient(circle at 50% 50%,#3b1b0a 0 2px,#f9d2b1 2.6px 3.4px,#0000 4px) 30px 0/150px 100%,repeating-linear-gradient(90deg,#fff0 0 5px,#ffffff0d 5px 6px),var(--cu);
+box-shadow:0 1px 0 #000,0 3px 8px #000a,inset 0 1px 0 #ffe6d199}
+/* Stoffumsponnene Leitungen, mit Bindungen */
+.kabel{height:26px;background:
+linear-gradient(90deg,#0000 0 148px,#c9b78a 148px 152px,#0000 152px 300px) 0 0/300px 100%,
+linear-gradient(180deg,#0000 0,#0000 2px,#fff2 4px,#0000 7px,#0007 9px,#0000 10px,#fff2 12px,#0000 15px,#0007 17px,#0000 18px,#fff2 20px,#0000 23px,#0007 25px),
+repeating-linear-gradient(58deg,#3b2a1b 0 2px,#221710 2px 4px);border-block:1px solid #000}
+/* Graviertes Elfenbeinschild im schwarzen Halter */
+.platte{display:inline-block;padding:3px 10px 2px;background:linear-gradient(180deg,#f3ead0,#d8cba6);color:var(--tinte);border-radius:2px;font:700 14px/1.2 var(--h);letter-spacing:.07em;text-transform:uppercase;
+box-shadow:inset 0 1px 0 #fffb,inset 0 -1px 0 #0003,0 0 0 3px #0a0908,0 0 0 4px #4a443d,0 2px 5px #000b;text-shadow:0 1px 0 #fff8}
+/* Messingschild mit vier Schrauben */
+.messing{position:relative;background:var(--ms);color:#1c1406;border-radius:3px;text-shadow:0 1px 0 #fff6;box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 #0004,0 0 0 1px #2d2006,0 3px 10px #000c}
+.messing::before,.messing::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c9,#8a6a22 55%,#3a2b08);box-shadow:inset 0 0 0 1px #0005}
+.messing::before{left:7px}.messing::after{right:7px}
+/* Tafelfeld: schwarzer Lack, Linsenkopfschrauben in den Ecken, weißer Feldbuchstabe unten links */
+.feld{position:relative;background:linear-gradient(180deg,#191715,#0f0e0d);border:1px solid #000;box-shadow:inset 0 1px 0 #ffffff14,inset 0 0 0 1px #ffffff08,0 6px 18px #0009;padding:clamp(20px,3vw,34px) clamp(18px,3vw,38px) clamp(30px,3.4vw,42px);
+background-image:radial-gradient(circle at 35% 30%,#7b756d,#24211e 58%,#000) ,radial-gradient(circle at 35% 30%,#7b756d,#24211e 58%,#000),radial-gradient(circle at 35% 30%,#7b756d,#24211e 58%,#000),radial-gradient(circle at 35% 30%,#7b756d,#24211e 58%,#000),linear-gradient(180deg,#191715,#0f0e0d);
+background-size:11px 11px,11px 11px,11px 11px,11px 11px,100% 100%;background-repeat:no-repeat;background-position:9px 9px,calc(100% - 9px) 9px,calc(100% - 9px) calc(100% - 9px),9px 50%,0 0}
+.feld[data-f]::after{content:attr(data-f);position:absolute;left:12px;bottom:6px;font:600 17px/1 var(--h);color:#e9e6dc;opacity:.9}
+.feld h2{font-size:clamp(26px,2.8vw,36px);margin-bottom:10px;letter-spacing:.01em}
+/* Meldelampe */
+.lampe{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a2a1c,#2a0906 60%,#120302);box-shadow:0 0 0 2px #6b3013,0 0 0 3px #000}
+.lampe.an{background:radial-gradient(circle at 40% 35%,#fff2d8,#ff6a3c 35%,#c21d08 75%);box-shadow:0 0 0 2px #b9602f,0 0 0 3px #000,0 0 14px 2px #ff4a2299}
+.lampe.gruen.an{background:radial-gradient(circle at 40% 35%,#f2fff0,#58e08e 35%,#0f8a45 75%);box-shadow:0 0 0 2px #b9602f,0 0 0 3px #000,0 0 14px 2px #3be08199}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
